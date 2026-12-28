@@ -7,7 +7,7 @@ export const notFoundHandler = (req, res) => {
   });
 };
 
-export const errorHandler = (err, _req, res, _next) => {
+export const errorHandler = (err, req, res, _next) => {
   let statusCode = err.statusCode || 500;
   let message = err.message || 'Internal server error';
   let details = err.details || null;
@@ -49,7 +49,7 @@ export const errorHandler = (err, _req, res, _next) => {
   }
 
   if (statusCode >= 500 && !err.isOperational && env.nodeEnv !== 'production') {
-    console.error('[Server Error]', err);
+    console.error(`[Server Error${req.requestId ? ` reqId=${req.requestId}` : ''}]`, err);
   }
 
   const response = {
@@ -57,6 +57,7 @@ export const errorHandler = (err, _req, res, _next) => {
     message,
   };
 
+  if (req.requestId && statusCode >= 500) response.requestId = req.requestId;
   if (details) response.errors = details;
   if (env.nodeEnv !== 'production' && statusCode >= 500 && !err.isOperational) {
     response.stack = err.stack;

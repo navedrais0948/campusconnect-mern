@@ -5,6 +5,7 @@ import morgan from 'morgan';
 import { env, validateEnv } from './config/env.js';
 import { connectDB, disconnectDB, getDbStatus } from './config/db.js';
 import { errorHandler, notFoundHandler } from './middleware/errorHandler.js';
+import { attachRequestId } from './middleware/requestId.js';
 import { ApiError } from './utils/ApiError.js';
 import authRoutes from './routes/authRoutes.js';
 import eventRoutes from './routes/eventRoutes.js';
@@ -18,6 +19,9 @@ const app = express();
 
 // Trust the first reverse proxy (e.g., Render) so rate limiting uses client IPs accurately
 app.set('trust proxy', 1);
+
+// Attach correlation ID to every request/response
+app.use(attachRequestId);
 
 // Security headers
 app.use(helmet());
