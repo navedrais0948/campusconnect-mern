@@ -59,6 +59,12 @@ export default function StudentDashboardPage() {
   }, [loadDashboard]);
 
   const firstName = user?.name?.split(' ')[0] || 'Student';
+  const nextRegistered = registrations
+    .filter((r) => r.event && r.event.status !== 'completed' && r.event.status !== 'cancelled')
+    .sort((a, b) => new Date(a.event.date) - new Date(b.event.date))[0];
+  const daysUntilNext = nextRegistered
+    ? Math.max(0, Math.ceil((new Date(nextRegistered.event.date) - Date.now()) / 86400000))
+    : null;
 
   return (
     <DashboardLayout role="student">
@@ -80,6 +86,39 @@ export default function StudentDashboardPage() {
         <ErrorState title="Could not load dashboard" message={error} onRetry={loadDashboard} />
       ) : (
         <div className="space-y-8">
+          {/* Next Registered Event Highlight */}
+          {nextRegistered && (
+            <section className="rounded-2xl bg-slate-900 p-6 text-white shadow-lg">
+              <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+                <div className="min-w-0">
+                  <p className="text-xs font-bold uppercase tracking-wider text-teal-400">
+                    Next on Your Schedule{' '}
+                    {daysUntilNext === 0
+                      ? '• Happening Today'
+                      : daysUntilNext === 1
+                      ? '• Tomorrow'
+                      : `• In ${daysUntilNext} days`}
+                  </p>
+                  <h2 className="mt-1 truncate font-display text-xl font-extrabold text-white">
+                    {nextRegistered.event.title}
+                  </h2>
+                  <p className="mt-1.5 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-slate-300">
+                    <span>{formatDate(nextRegistered.event.date)}</span>
+                    <span>{nextRegistered.event.startTime}</span>
+                    <span>{nextRegistered.event.venue}</span>
+                  </p>
+                </div>
+                <Link
+                  to={`/events/${nextRegistered.event._id}`}
+                  className="btn-primary shrink-0 px-5 py-2.5 text-xs"
+                >
+                  Open Event Details
+                  <ArrowRight className="h-3.5 w-3.5" />
+                </Link>
+              </div>
+            </section>
+          )}
+
           {/* Stats */}
           <div className="grid gap-4 sm:grid-cols-3">
             <StatCard
