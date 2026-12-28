@@ -109,6 +109,16 @@ export default function ManageAnnouncementsPage() {
     }
   };
 
+  const handleTogglePin = async (item) => {
+    try {
+      await announcementsApi.update(item._id, { pinned: !item.pinned });
+      toast.success(item.pinned ? 'Announcement unpinned.' : 'Announcement pinned to top.');
+      await loadData();
+    } catch (err) {
+      toast.error(getErrorMessage(err));
+    }
+  };
+
   const handleDelete = async () => {
     if (!toDelete) return;
     setDeleting(true);
@@ -324,6 +334,18 @@ export default function ManageAnnouncementsPage() {
                 </div>
 
                 <div className="flex shrink-0 items-center gap-2">
+                  <button
+                    type="button"
+                    onClick={() => handleTogglePin(item)}
+                    className={`inline-flex items-center gap-1 rounded-lg border px-3 py-1.5 text-xs font-semibold transition-colors ${
+                      item.pinned
+                        ? 'border-amber-200 bg-amber-50 text-amber-800 hover:bg-amber-100'
+                        : 'border-slate-200 text-slate-600 hover:bg-slate-100'
+                    }`}
+                  >
+                    <Pin className="h-3.5 w-3.5" />
+                    {item.pinned ? 'Unpin' : 'Pin'}
+                  </button>
                   <button
                     type="button"
                     onClick={() => openEdit(item)}
