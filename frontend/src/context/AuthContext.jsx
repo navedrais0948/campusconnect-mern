@@ -1,4 +1,5 @@
-import { createContext, useCallback, useContext, useEffect, useState } from 'react';
+import { createContext, useCallback, useContext, useEffect, useRef, useState } from 'react';
+import toast from 'react-hot-toast';
 import { TOKEN_STORAGE_KEY } from '../api/client';
 import { authApi } from '../api/services';
 
@@ -9,6 +10,7 @@ export function AuthProvider({ children }) {
   const [stats, setStats] = useState({});
   const [token, setToken] = useState(() => localStorage.getItem(TOKEN_STORAGE_KEY));
   const [loading, setLoading] = useState(true);
+  const hasNotifiedExpiryRef = useRef(false);
 
   const clearSession = useCallback(() => {
     localStorage.removeItem(TOKEN_STORAGE_KEY);
@@ -45,13 +47,19 @@ export function AuthProvider({ children }) {
 
   useEffect(() => {
     const handleUnauthorized = () => {
+      const hadSession = Boolean(localStorage.getItem(TOKEN_STORAGE_KEY));
       clearSession();
+      if (hadSession && !hasNotifiedExpiryRef.current) {
+        hasNotifiedExpiryRef.current = true;
+        toast.error('Your session expired. Please sign in again.', { id: 'session-expired' });
+      }
     };
     window.addEventListener('campusconnect:unauthorized', handleUnauthorized);
     return () => window.removeEventListener('campusconnect:unauthorized', handleUnauthorized);
   }, [clearSession]);
 
   const saveSession = (nextToken, nextUser) => {
+    hasNotifiedExpiryRef.current = false;
     localStorage.setItem(TOKEN_STORAGE_KEY, nextToken);
     setToken(nextToken);
     setUser(nextUser);
