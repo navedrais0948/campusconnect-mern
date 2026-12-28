@@ -1,8 +1,9 @@
 import { useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
-import { Eye, EyeOff, GraduationCap, Loader2, ArrowRight, ShieldCheck } from 'lucide-react';
+import { GraduationCap, Loader2, ArrowRight, ShieldCheck } from 'lucide-react';
 import toast from 'react-hot-toast';
 import PublicLayout from '../../components/PublicLayout';
+import PasswordInput from '../../components/PasswordInput';
 import { useAuth } from '../../context/AuthContext';
 import { getErrorMessage } from '../../utils/formatters';
 
@@ -13,7 +14,6 @@ export default function StudentLoginPage() {
   const redirectTo = location.state?.from?.pathname || '/student/dashboard';
 
   const [form, setForm] = useState({ email: '', password: '' });
-  const [showPassword, setShowPassword] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState('');
 
@@ -83,27 +83,15 @@ export default function StudentLoginPage() {
               <label htmlFor="password" className="campus-label">
                 Password
               </label>
-              <div className="relative">
-                <input
-                  id="password"
-                  name="password"
-                  type={showPassword ? 'text' : 'password'}
-                  autoComplete="current-password"
-                  required
-                  value={form.password}
-                  onChange={handleChange}
-                  placeholder="Enter your password"
-                  className="campus-input pr-10"
-                />
-                <button
-                  type="button"
-                  onClick={() => setShowPassword((prev) => !prev)}
-                  className="absolute top-1/2 right-3 -translate-y-1/2 text-slate-400 hover:text-slate-600"
-                  aria-label={showPassword ? 'Hide password' : 'Show password'}
-                >
-                  {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
-                </button>
-              </div>
+              <PasswordInput
+                id="password"
+                name="password"
+                autoComplete="current-password"
+                required
+                value={form.password}
+                onChange={handleChange}
+                placeholder="Enter your password"
+              />
             </div>
 
             <button type="submit" disabled={submitting} className="btn-primary w-full py-3">
