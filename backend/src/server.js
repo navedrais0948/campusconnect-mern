@@ -5,6 +5,7 @@ import morgan from 'morgan';
 import { env, validateEnv } from './config/env.js';
 import { connectDB, getDbStatus } from './config/db.js';
 import { errorHandler, notFoundHandler } from './middleware/errorHandler.js';
+import { ApiError } from './utils/ApiError.js';
 import authRoutes from './routes/authRoutes.js';
 import eventRoutes from './routes/eventRoutes.js';
 import registrationRoutes from './routes/registrationRoutes.js';
@@ -28,7 +29,7 @@ app.use(
       // Allow requests with no origin (e.g., curl, Postman, server-to-server)
       if (!origin) return callback(null, true);
       if (env.clientUrls.includes(origin)) return callback(null, true);
-      return callback(new Error(`Origin ${origin} is not allowed by CORS.`));
+      return callback(new ApiError(403, `Origin ${origin} is not allowed by CORS.`));
     },
     credentials: true,
   })
