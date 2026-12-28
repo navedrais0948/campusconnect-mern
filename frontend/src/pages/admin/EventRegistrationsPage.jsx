@@ -193,9 +193,55 @@ export default function EventRegistrationsPage() {
               }
             />
           ) : (
-            <div className="campus-card overflow-hidden">
-              <div className="overflow-x-auto">
-                <table className="w-full min-w-[700px] text-left text-sm">
+            <>
+              {/* Mobile roster cards */}
+              <div className="space-y-3 md:hidden">
+                {filtered.map((reg) => (
+                  <div key={reg._id} className="campus-card space-y-2.5 p-4">
+                    <div className="flex items-start justify-between gap-2">
+                      <div className="min-w-0">
+                        <p className="font-semibold text-slate-900">
+                          {reg.student?.name || 'Unknown'}
+                        </p>
+                        <p className="truncate text-xs text-slate-500">
+                          {reg.student?.email || '—'}
+                        </p>
+                      </div>
+                      <span
+                        className={`shrink-0 rounded-full border px-2.5 py-0.5 text-[11px] font-semibold capitalize ${getStatusBadgeClass(
+                          reg.status
+                        )}`}
+                      >
+                        {reg.status}
+                      </span>
+                    </div>
+                    <div className="flex flex-wrap gap-x-4 gap-y-1 text-xs text-slate-600">
+                      {reg.student?.studentId && (
+                        <span className="font-mono">{reg.student.studentId}</span>
+                      )}
+                      <span>{reg.student?.department || 'No dept.'}</span>
+                      <span>{formatDate(reg.registeredAt)}</span>
+                    </div>
+                    {reg.status === 'registered' && (
+                      <div className="border-t border-slate-100 pt-2.5">
+                        <button
+                          type="button"
+                          onClick={() => setToCancel(reg)}
+                          className="inline-flex items-center gap-1 rounded-lg border border-rose-200 bg-rose-50 px-2.5 py-1 text-xs font-semibold text-rose-700 hover:bg-rose-100"
+                        >
+                          <XCircle className="h-3.5 w-3.5" />
+                          Release Seat
+                        </button>
+                      </div>
+                    )}
+                  </div>
+                ))}
+              </div>
+
+              {/* Desktop table view */}
+              <div className="campus-card hidden overflow-hidden md:block">
+                <div className="overflow-x-auto">
+                  <table className="w-full min-w-[700px] text-left text-sm">
                   <thead className="border-b border-slate-200 bg-slate-50/80 text-xs uppercase tracking-wider text-slate-500">
                     <tr>
                       <th className="px-5 py-3.5 font-semibold">Student</th>
@@ -251,7 +297,8 @@ export default function EventRegistrationsPage() {
                   </tbody>
                 </table>
               </div>
-            </div>
+              </div>
+            </>
           )}
         </>
       )}
