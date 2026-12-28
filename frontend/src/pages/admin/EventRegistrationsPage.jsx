@@ -7,8 +7,11 @@ import {
   MapPin,
   Search,
   Users,
+  XCircle,
 } from 'lucide-react';
+import toast from 'react-hot-toast';
 import DashboardLayout from '../../components/DashboardLayout';
+import ConfirmModal from '../../components/ConfirmModal';
 import {
   EmptyState,
   ErrorState,
@@ -16,7 +19,7 @@ import {
   PageLoader,
   StatCard,
 } from '../../components/StatusViews';
-import { eventsApi } from '../../api/services';
+import { eventsApi, registrationsApi } from '../../api/services';
 import { downloadCsv } from '../../utils/csv';
 import { formatDate, getErrorMessage, getStatusBadgeClass } from '../../utils/formatters';
 
@@ -28,6 +31,8 @@ export default function EventRegistrationsPage() {
   const [error, setError] = useState('');
   const [search, setSearch] = useState('');
   const [statusFilter, setStatusFilter] = useState('all');
+  const [toCancel, setToCancel] = useState(null);
+  const [cancelling, setCancelling] = useState(false);
 
   const loadRoster = useCallback(async () => {
     setLoading(true);
@@ -73,6 +78,21 @@ export default function EventRegistrationsPage() {
     ]);
     const filename = `${(event?.title || 'event').replace(/[^a-z0-9]/gi, '_').toLowerCase()}_registrations.csv`;
     downloadCsv(filename, header, rows);
+  };
+
+  const handleAdminCancel = async () => {
+    if (!toCancel) return;
+    setCancelling(true);
+    try {
+      const { data } = await registrationsApi.cancel(toCancel._id);
+      toast.success(data.message || 'Student registration released.');
+      setToCancel(null);
+      await loadRoster();
+    } catch (err) {
+      toast.error(getErrorMessage(err));
+    } finally {
+      setCancelling(false);
+    }
   };
 
   const activeCount = registrations.filter((r) => r.status === 'registered').length;
@@ -182,7 +202,8 @@ export default function EventRegistrationsPage() {
                       <th className="px-4 py-3.5 font-semibold">Student ID</th>
                       <th className="px-4 py-3.5 font-semibold">Department / Year</th>
                       <th className="px-4 py-3.5 font-semibold">Status</th>
-                      <th className="px-5 py-3.5 font-semibold text-right">Registered On</th>
+                      <th className="px-4 py-3.5 font-semibold text-right">Registered On</th>
+                      <th className="px-5 py-3.5 font-semibold text-right">Action</th>
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-slate-100">
@@ -208,8 +229,22 @@ export default function EventRegistrationsPage() {
                             {reg.status}
                           </span>
                         </td>
-                        <td className="px-5 py-3.5 text-right text-xs text-slate-500 whitespace-nowrap">
+                        <td className="px-4 py-3.5 text-right text-xs text-slate-500 whitespace-nowrap">
                           {formatDate(reg.registeredAt)}
+                        </td>
+                        <td className="px-5 py-3.5 text-right">
+                          {reg.status === 'registered' ? (
+                            <button
+                              type="button"
+                              onClick={() => setToCancel(reg)}
+                              className="inline-flex items-center gap-1 rounded-lg border border-rose-200 bg-rose-50 px-2.5 py-1 text-xs font-semibold text-rose-700 hover:bg-rose-100"
+                            >
+                              <XCircle className="h-3.5 w-3.5" />
+                              Release
+                            </button>
+                          ) : (
+                            <span className="text-xs text-slate-400">—</span>
+                          )}
                         </td>
                       </tr>
                     ))}
@@ -220,6 +255,21 @@ export default function EventRegistrationsPage() {
           )}
         </>
       )}
+
+      <ConfirmModal
+        open={Boolean(toCancel)}
+        title="Release this student seat?"
+        message={
+          toCancel
+            ? `Cancel registration for ${toCancel.student?.name || 'this student'} and free their seat for "${event?.title}"?`
+            : ''
+        }
+        confirmLabel="Release Seat"
+        variant="danger"
+        loading={cancelling}
+        onConfirm={handleAdminCancel}
+        onCancel={() => setToCancel(null)}
+      />
     </DashboardLayout>
   );
 }
