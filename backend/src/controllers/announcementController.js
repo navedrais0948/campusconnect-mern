@@ -5,11 +5,15 @@ import { ApiError } from '../utils/ApiError.js';
 import { asyncHandler } from '../utils/asyncHandler.js';
 
 export const getAnnouncements = asyncHandler(async (req, res) => {
-  const { category, search, limit = 50 } = req.query;
+  const { category, search, event, limit = 50 } = req.query;
   const filter = {};
 
   if (category && category !== 'all') {
     filter.category = category;
+  }
+
+  if (event && mongoose.Types.ObjectId.isValid(event)) {
+    filter.event = event;
   }
 
   if (search && search.trim()) {

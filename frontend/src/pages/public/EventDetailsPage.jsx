@@ -14,18 +14,22 @@ import {
   Building2,
   CalendarPlus,
   Share2,
+  Megaphone,
+  Pin,
 } from 'lucide-react';
 import toast from 'react-hot-toast';
 import PublicLayout from '../../components/PublicLayout';
 import ConfirmModal from '../../components/ConfirmModal';
 import EventCard from '../../components/EventCard';
 import { ErrorState, PageLoader } from '../../components/StatusViews';
-import { eventsApi, registrationsApi } from '../../api/services';
+import { announcementsApi, eventsApi, registrationsApi } from '../../api/services';
 import { useAuth } from '../../context/AuthContext';
 import { downloadEventIcs } from '../../utils/calendar';
 import {
   DEFAULT_EVENT_GRADIENTS,
   formatDate,
+  formatRelativeDate,
+  getAnnouncementBadgeClass,
   getCategoryBadgeClass,
   getErrorMessage,
   getStatusBadgeClass,
@@ -38,6 +42,7 @@ export default function EventDetailsPage() {
 
   const [event, setEvent] = useState(null);
   const [relatedEvents, setRelatedEvents] = useState([]);
+  const [linkedAnnouncements, setLinkedAnnouncements] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [submitting, setSubmitting] = useState(false);
@@ -72,6 +77,15 @@ export default function EventDetailsPage() {
       })
       .catch(() => {
         if (active) setRelatedEvents([]);
+      });
+    announcementsApi
+      .list({ event: event._id, limit: 5 })
+      .then(({ data }) => {
+        if (!active) return;
+        setLinkedAnnouncements(data.data.announcements || []);
+      })
+      .catch(() => {
+        if (active) setLinkedAnnouncements([]);
       });
     return () => {
       active = false;
@@ -212,6 +226,45 @@ export default function EventDetailsPage() {
                 </div>
               </div>
             </div>
+
+            {linkedAnnouncements.length > 0 && (
+              <section className="campus-card p-6 sm:p-8">
+                <div className="mb-4 flex items-center gap-2 border-b border-slate-100 pb-3">
+                  <Megaphone className="h-5 w-5 text-amber-600" />
+                  <h2 className="font-display text-lg font-bold text-slate-900">
+                    Event Announcements
+                  </h2>
+                </div>
+                <div className="space-y-3">
+                  {linkedAnnouncements.map((item) => (
+                    <article
+                      key={item._id}
+                      className="rounded-xl border border-slate-200/80 bg-slate-50/70 p-4"
+                    >
+                      <div className="flex flex-wrap items-center justify-between gap-2">
+                        <span
+                          className={`inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-[10px] font-semibold capitalize ${getAnnouncementBadgeClass(
+                            item.category
+                          )}`}
+                        >
+                          {item.pinned && <Pin className="h-2.5 w-2.5" />}
+                          {item.category}
+                        </span>
+                        <span className="text-xs text-slate-400">
+                          {formatRelativeDate(item.createdAt)}
+                        </span>
+                      </div>
+                      <h3 className="mt-2 font-display text-sm font-bold text-slate-900">
+                        {item.title}
+                      </h3>
+                      <p className="mt-1 whitespace-pre-line text-xs leading-relaxed text-slate-600">
+                        {item.content}
+                      </p>
+                    </article>
+                  ))}
+                </div>
+              </section>
+            )}
           </div>
 
           {/* Right sticky action card */}
