@@ -73,6 +73,17 @@ export default function ManageEventsPage() {
     }
   };
 
+  const handleQuickStatusChange = async (ev, nextStatus) => {
+    if (nextStatus === ev.status) return;
+    try {
+      await eventsApi.update(ev._id, { status: nextStatus });
+      toast.success(`Event status updated to "${nextStatus}".`);
+      await loadEvents();
+    } catch (err) {
+      toast.error(getErrorMessage(err));
+    }
+  };
+
   return (
     <DashboardLayout role="admin">
       <PageHeader
@@ -195,13 +206,20 @@ export default function ManageEventsPage() {
                       <p className="text-slate-400">{ev.startTime}</p>
                     </td>
                     <td className="px-4 py-4">
-                      <span
-                        className={`rounded-full border px-2.5 py-0.5 text-[11px] font-semibold capitalize ${getStatusBadgeClass(
+                      <select
+                        value={ev.status}
+                        onChange={(e) => handleQuickStatusChange(ev, e.target.value)}
+                        aria-label={`Change status for ${ev.title}`}
+                        className={`cursor-pointer rounded-full border px-2.5 py-1 text-[11px] font-semibold capitalize focus:outline-none focus:ring-2 focus:ring-teal-600/30 ${getStatusBadgeClass(
                           ev.status
                         )}`}
                       >
-                        {ev.status}
-                      </span>
+                        {EVENT_STATUSES.map((s) => (
+                          <option key={s.value} value={s.value} className="bg-white text-slate-900">
+                            {s.label}
+                          </option>
+                        ))}
+                      </select>
                     </td>
                     <td className="px-4 py-4 text-xs font-semibold text-slate-800 whitespace-nowrap">
                       {ev.registrationCount} / {ev.capacity}
