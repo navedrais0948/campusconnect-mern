@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { Loader2, Mail, Save, User, GraduationCap, Lock, Eye, EyeOff } from 'lucide-react';
 import toast from 'react-hot-toast';
 import DashboardLayout from '../../components/DashboardLayout';
+import PasswordStrengthMeter from '../../components/PasswordStrengthMeter';
 import { PageHeader } from '../../components/StatusViews';
 import { authApi } from '../../api/services';
 import { useAuth } from '../../context/AuthContext';
@@ -350,6 +351,7 @@ export default function StudentProfilePage() {
                   placeholder="Min. 8 characters"
                   className="campus-input"
                 />
+                <PasswordStrengthMeter password={passwordForm.newPassword} />
               </div>
 
               <div>

@@ -3,6 +3,7 @@ import { Link, useNavigate } from 'react-router-dom';
 import { Eye, EyeOff, GraduationCap, Loader2, ArrowRight, CheckCircle2 } from 'lucide-react';
 import toast from 'react-hot-toast';
 import PublicLayout from '../../components/PublicLayout';
+import PasswordStrengthMeter from '../../components/PasswordStrengthMeter';
 import { useAuth } from '../../context/AuthContext';
 import { ACADEMIC_YEARS, getErrorMessage } from '../../utils/formatters';
 
@@ -232,6 +233,7 @@ export default function StudentRegisterPage() {
                       {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
                     </button>
                   </div>
+                  <PasswordStrengthMeter password={form.password} />
                 </div>
 
                 <div>
