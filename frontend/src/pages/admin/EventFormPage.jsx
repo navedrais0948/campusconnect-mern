@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Link, useNavigate, useParams } from 'react-router-dom';
+import { Link, useLocation, useNavigate, useParams } from 'react-router-dom';
 import { ArrowLeft, Loader2, Save } from 'lucide-react';
 import toast from 'react-hot-toast';
 import DashboardLayout from '../../components/DashboardLayout';
@@ -32,6 +32,8 @@ export default function EventFormPage() {
   const { id } = useParams();
   const isEditing = Boolean(id);
   const navigate = useNavigate();
+  const location = useLocation();
+  const cloneFrom = !isEditing ? location.state?.cloneFrom : null;
 
   const [form, setForm] = useState(emptyForm);
   const [loading, setLoading] = useState(isEditing);
@@ -40,7 +42,25 @@ export default function EventFormPage() {
 
   useEffect(() => {
     if (!isEditing) {
-      setForm(emptyForm);
+      if (cloneFrom) {
+        setForm({
+          title: `${cloneFrom.title} (Copy)`,
+          description: cloneFrom.description || '',
+          category: cloneFrom.category || 'Technical',
+          date: '',
+          startTime: cloneFrom.startTime || '',
+          endTime: cloneFrom.endTime || '',
+          venue: cloneFrom.venue || '',
+          organizer: cloneFrom.organizer || '',
+          capacity: cloneFrom.capacity ?? 50,
+          registrationDeadline: '',
+          imageUrl: cloneFrom.imageUrl || '',
+          status: 'upcoming',
+          featured: Boolean(cloneFrom.featured),
+        });
+      } else {
+        setForm(emptyForm);
+      }
       setLoading(false);
       return;
     }

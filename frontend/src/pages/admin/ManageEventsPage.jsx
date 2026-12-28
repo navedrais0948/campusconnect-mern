@@ -1,7 +1,8 @@
 import { useCallback, useEffect, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import {
   Calendar,
+  Copy,
   Edit3,
   PlusCircle,
   Search,
@@ -25,6 +26,7 @@ import {
 } from '../../utils/formatters';
 
 export default function ManageEventsPage() {
+  const navigate = useNavigate();
   const [events, setEvents] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
@@ -221,6 +223,14 @@ export default function ManageEventsPage() {
                           <Users className="h-3.5 w-3.5" />
                           Roster
                         </Link>
+                        <button
+                          type="button"
+                          onClick={() => navigate('/admin/events/new', { state: { cloneFrom: ev } })}
+                          title="Duplicate event"
+                          className="rounded-lg p-2 text-slate-500 hover:bg-slate-100 hover:text-slate-900"
+                        >
+                          <Copy className="h-4 w-4" />
+                        </button>
                         <Link
                           to={`/admin/events/${ev._id}/edit`}
                           title="Edit event"
