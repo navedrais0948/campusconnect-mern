@@ -4,6 +4,7 @@ import { Toaster } from 'react-hot-toast';
 import { AuthProvider } from './context/AuthContext';
 import ProtectedRoute from './components/ProtectedRoute';
 import ErrorBoundary from './components/ErrorBoundary';
+import OfflineBanner from './components/OfflineBanner';
 import { useDocumentTitle } from './hooks/useDocumentTitle';
 
 // Public pages
@@ -67,6 +68,7 @@ export default function App() {
       <AuthProvider>
         <BrowserRouter>
         <ScrollToTop />
+        <OfflineBanner />
         <Toaster
           position="top-right"
           toastOptions={{
