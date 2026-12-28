@@ -1,12 +1,8 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Calendar, Clock, MapPin, Users, CheckCircle2, ArrowRight } from 'lucide-react';
-import {
-  DEFAULT_EVENT_GRADIENTS,
-  formatDate,
-  getCategoryBadgeClass,
-  getStatusBadgeClass,
-} from '../utils/formatters';
+import { CategoryBadge, StatusBadge } from './Badges';
+import { DEFAULT_EVENT_GRADIENTS, formatDate } from '../utils/formatters';
 
 export default function EventCard({ event }) {
   const [imgFailed, setImgFailed] = useState(false);
@@ -41,21 +37,9 @@ export default function EventCard({ event }) {
         <div className="absolute inset-0 bg-gradient-to-t from-slate-950/60 via-transparent to-transparent" />
 
         <div className="absolute top-3 left-3 flex flex-wrap items-center gap-1.5">
-          <span
-            className={`rounded-full border px-2.5 py-0.5 text-[11px] font-semibold shadow-xs ${getCategoryBadgeClass(
-              event.category
-            )}`}
-          >
-            {event.category}
-          </span>
+          <CategoryBadge category={event.category} className="shadow-xs" />
           {event.status && event.status !== 'upcoming' && (
-            <span
-              className={`rounded-full border px-2.5 py-0.5 text-[11px] font-semibold capitalize ${getStatusBadgeClass(
-                event.status
-              )}`}
-            >
-              {event.status}
-            </span>
+            <StatusBadge status={event.status} />
           )}
         </div>
 
