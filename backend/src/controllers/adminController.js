@@ -2,6 +2,8 @@ import User from '../models/User.js';
 import Event from '../models/Event.js';
 import Registration from '../models/Registration.js';
 import Announcement from '../models/Announcement.js';
+import mongoose from 'mongoose';
+import { ApiError } from '../utils/ApiError.js';
 import { asyncHandler } from '../utils/asyncHandler.js';
 
 export const getDashboardStats = asyncHandler(async (_req, res) => {
@@ -122,6 +124,32 @@ export const getStudents = asyncHandler(async (req, res) => {
         limit: parsedLimit,
         pages: Math.ceil(total / parsedLimit) || 1,
       },
+    },
+  });
+});
+
+export const getStudentRegistrations = asyncHandler(async (req, res) => {
+  const { id } = req.params;
+  if (!mongoose.Types.ObjectId.isValid(id)) {
+    throw new ApiError(400, 'Invalid student ID.');
+  }
+
+  const student = await User.findOne({ _id: id, role: 'student' }).select(
+    'name email studentId department year phone bio createdAt'
+  );
+  if (!student) {
+    throw new ApiError(404, 'Student not found.');
+  }
+
+  const registrations = await Registration.find({ student: student._id })
+    .populate('event', 'title category date startTime venue status')
+    .sort({ registeredAt: -1 });
+
+  res.json({
+    success: true,
+    data: {
+      student,
+      registrations: registrations.filter((r) => r.event !== null),
     },
   });
 });

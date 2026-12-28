@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { Search, Users, X, Mail, GraduationCap } from 'lucide-react';
 import DashboardLayout from '../../components/DashboardLayout';
 import Pagination from '../../components/Pagination';
+import StudentRegistrationsModal from '../../components/StudentRegistrationsModal';
 import { EmptyState, ErrorState, PageHeader, PageLoader } from '../../components/StatusViews';
 import { adminApi } from '../../api/services';
 import { ACADEMIC_YEARS, formatDate, getErrorMessage } from '../../utils/formatters';
@@ -17,6 +18,7 @@ export default function ManageStudentsPage() {
   const [department, setDepartment] = useState('all');
   const [year, setYear] = useState('all');
   const [page, setPage] = useState(1);
+  const [selectedStudentId, setSelectedStudentId] = useState(null);
 
   const loadStudents = useCallback(async () => {
     setLoading(true);
@@ -135,7 +137,13 @@ export default function ManageStudentsPage() {
                   {students.map((stu) => (
                     <tr key={stu._id} className="hover:bg-slate-50/60">
                       <td className="px-5 py-3.5">
-                        <p className="font-semibold text-slate-900">{stu.name}</p>
+                        <button
+                          type="button"
+                          onClick={() => setSelectedStudentId(stu._id)}
+                          className="text-left font-semibold text-slate-900 hover:text-teal-700"
+                        >
+                          {stu.name}
+                        </button>
                         <p className="mt-0.5 inline-flex items-center gap-1 text-xs text-slate-500">
                           <Mail className="h-3 w-3" />
                           {stu.email}
@@ -154,9 +162,14 @@ export default function ManageStudentsPage() {
                         )}
                       </td>
                       <td className="px-4 py-3.5 text-center">
-                        <span className="inline-flex min-w-[2rem] items-center justify-center rounded-full bg-teal-50 px-2.5 py-0.5 text-xs font-bold text-teal-800">
+                        <button
+                          type="button"
+                          onClick={() => setSelectedStudentId(stu._id)}
+                          className="inline-flex min-w-[2rem] items-center justify-center rounded-full bg-teal-50 px-2.5 py-0.5 text-xs font-bold text-teal-800 hover:bg-teal-100"
+                          title="View student registration history"
+                        >
                           {stu.activeRegistrations ?? 0}
-                        </span>
+                        </button>
                       </td>
                       <td className="px-5 py-3.5 text-right text-xs text-slate-500 whitespace-nowrap">
                         {formatDate(stu.createdAt)}
@@ -177,6 +190,11 @@ export default function ManageStudentsPage() {
           />
         </>
       )}
+
+      <StudentRegistrationsModal
+        studentId={selectedStudentId}
+        onClose={() => setSelectedStudentId(null)}
+      />
     </DashboardLayout>
   );
 }
