@@ -36,13 +36,17 @@ router.post(
     body('password')
       .isLength({ min: 8 })
       .withMessage('Password must be at least 8 characters long.'),
-    body('studentId').optional().trim().isLength({ max: 30 }),
-    body('department').optional().trim().isLength({ max: 80 }),
+    body('studentId').optional().trim().isLength({ max: 30 }).withMessage('Student ID cannot exceed 30 characters.'),
+    body('department').optional().trim().isLength({ max: 80 }).withMessage('Department cannot exceed 80 characters.'),
     body('year')
       .optional()
       .isIn(['', '1st Year', '2nd Year', '3rd Year', '4th Year', 'Postgraduate', 'Faculty/Staff'])
       .withMessage('Please select a valid academic year.'),
-    body('phone').optional().trim().isLength({ max: 20 }),
+    body('phone')
+      .optional({ checkFalsy: true })
+      .trim()
+      .matches(/^[+\d\s\-()]{7,20}$/)
+      .withMessage('Please enter a valid phone number (7–20 characters).'),
   ],
   validateRequest,
   registerStudent
@@ -77,13 +81,17 @@ router.put(
   protect,
   [
     body('name').optional().trim().isLength({ min: 2, max: 80 }).withMessage('Name must be 2–80 characters.'),
-    body('studentId').optional().trim().isLength({ max: 30 }),
-    body('department').optional().trim().isLength({ max: 80 }),
+    body('studentId').optional().trim().isLength({ max: 30 }).withMessage('Student ID cannot exceed 30 characters.'),
+    body('department').optional().trim().isLength({ max: 80 }).withMessage('Department cannot exceed 80 characters.'),
     body('year')
       .optional()
       .isIn(['', '1st Year', '2nd Year', '3rd Year', '4th Year', 'Postgraduate', 'Faculty/Staff'])
       .withMessage('Please select a valid academic year.'),
-    body('phone').optional().trim().isLength({ max: 20 }),
+    body('phone')
+      .optional({ checkFalsy: true })
+      .trim()
+      .matches(/^[+\d\s\-()]{7,20}$/)
+      .withMessage('Please enter a valid phone number (7–20 characters).'),
     body('bio').optional().trim().isLength({ max: 400 }).withMessage('Bio cannot exceed 400 characters.'),
   ],
   validateRequest,

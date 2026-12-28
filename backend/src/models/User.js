@@ -50,6 +50,13 @@ const userSchema = new mongoose.Schema(
       type: String,
       trim: true,
       maxlength: [20, 'Phone number cannot exceed 20 characters'],
+      validate: {
+        validator(val) {
+          if (!val) return true;
+          return /^[+\d\s\-()]{7,20}$/.test(val);
+        },
+        message: 'Please provide a valid phone number (7–20 digits/symbols).',
+      },
       default: '',
     },
     bio: {
