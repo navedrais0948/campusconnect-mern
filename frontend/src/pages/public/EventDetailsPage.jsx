@@ -12,6 +12,8 @@ import {
   AlertCircle,
   Edit3,
   Building2,
+  CalendarPlus,
+  Share2,
 } from 'lucide-react';
 import toast from 'react-hot-toast';
 import PublicLayout from '../../components/PublicLayout';
@@ -19,6 +21,7 @@ import ConfirmModal from '../../components/ConfirmModal';
 import { ErrorState, PageLoader } from '../../components/StatusViews';
 import { eventsApi, registrationsApi } from '../../api/services';
 import { useAuth } from '../../context/AuthContext';
+import { downloadEventIcs } from '../../utils/calendar';
 import {
   DEFAULT_EVENT_GRADIENTS,
   formatDate,
@@ -344,6 +347,35 @@ export default function EventDetailsPage() {
                     {isStudent ? 'Register for Event' : 'Log In & Register'}
                   </button>
                 )}
+
+                <div className="grid grid-cols-2 gap-2 border-t border-slate-100 pt-3">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      downloadEventIcs(event);
+                      toast.success('Calendar file downloaded (.ics).');
+                    }}
+                    className="btn-secondary py-2 text-xs"
+                  >
+                    <CalendarPlus className="h-3.5 w-3.5" />
+                    Add to Calendar
+                  </button>
+                  <button
+                    type="button"
+                    onClick={async () => {
+                      try {
+                        await navigator.clipboard.writeText(window.location.href);
+                        toast.success('Event link copied to clipboard!');
+                      } catch {
+                        toast.error('Could not copy link. Copy the URL from your browser.');
+                      }
+                    }}
+                    className="btn-secondary py-2 text-xs"
+                  >
+                    <Share2 className="h-3.5 w-3.5" />
+                    Share Link
+                  </button>
+                </div>
               </div>
             </div>
           </aside>
