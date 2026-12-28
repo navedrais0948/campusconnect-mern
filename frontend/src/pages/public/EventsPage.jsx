@@ -11,6 +11,7 @@ import {
   SkeletonEventCard,
 } from '../../components/StatusViews';
 import { eventsApi } from '../../api/services';
+import { useDebounce } from '../../hooks/useDebounce';
 import { EVENT_CATEGORIES, getErrorMessage } from '../../utils/formatters';
 
 export default function EventsPage() {
@@ -25,19 +26,12 @@ export default function EventsPage() {
   const [error, setError] = useState('');
 
   const [searchInput, setSearchInput] = useState(initialSearch);
-  const [debouncedSearch, setDebouncedSearch] = useState(initialSearch);
+  const debouncedSearch = useDebounce(searchInput.trim(), 300);
   const [category, setCategory] = useState(
     EVENT_CATEGORIES.includes(initialCategory) ? initialCategory : 'All'
   );
   const [upcomingOnly, setUpcomingOnly] = useState(false);
   const [sort, setSort] = useState('date_asc');
-
-  useEffect(() => {
-    const timer = setTimeout(() => {
-      setDebouncedSearch(searchInput.trim());
-    }, 300);
-    return () => clearTimeout(timer);
-  }, [searchInput]);
 
   useEffect(() => {
     const params = {};
@@ -75,7 +69,6 @@ export default function EventsPage() {
 
   const resetFilters = () => {
     setSearchInput('');
-    setDebouncedSearch('');
     setCategory('All');
     setUpcomingOnly(false);
     setSort('date_asc');
@@ -202,7 +195,6 @@ export default function EventsPage() {
                     type="button"
                     onClick={() => {
                       setSearchInput('');
-                      setDebouncedSearch('');
                     }}
                     className="inline-flex items-center gap-1 rounded-full border border-slate-200 bg-white px-2.5 py-1 text-xs font-semibold text-slate-700 hover:bg-slate-100"
                   >

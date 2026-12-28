@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { Calendar, Megaphone, Pin, Search, X, ArrowRight } from 'lucide-react';
 import PublicLayout from '../../components/PublicLayout';
 import { EmptyState, ErrorState, PageHeader } from '../../components/StatusViews';
+import { useDebounce } from '../../hooks/useDebounce';
 import { announcementsApi } from '../../api/services';
 import {
   ANNOUNCEMENT_CATEGORIES,
@@ -18,12 +19,7 @@ export default function AnnouncementsPage() {
   const [error, setError] = useState('');
   const [category, setCategory] = useState('all');
   const [searchInput, setSearchInput] = useState('');
-  const [debouncedSearch, setDebouncedSearch] = useState('');
-
-  useEffect(() => {
-    const timer = setTimeout(() => setDebouncedSearch(searchInput.trim()), 300);
-    return () => clearTimeout(timer);
-  }, [searchInput]);
+  const debouncedSearch = useDebounce(searchInput.trim(), 300);
 
   const fetchAnnouncements = useCallback(async () => {
     setLoading(true);
