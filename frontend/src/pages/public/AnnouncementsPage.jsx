@@ -1,7 +1,8 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Calendar, Megaphone, Pin, Search, X, ArrowRight } from 'lucide-react';
+import { Calendar, Megaphone, Pin, ArrowRight } from 'lucide-react';
 import PublicLayout from '../../components/PublicLayout';
+import SearchInput from '../../components/SearchInput';
 import { EmptyState, ErrorState, PageHeader } from '../../components/StatusViews';
 import { useDebounce } from '../../hooks/useDebounce';
 import { announcementsApi } from '../../api/services';
@@ -52,26 +53,13 @@ export default function AnnouncementsPage() {
 
         {/* Filters */}
         <div className="campus-card mb-8 p-4 sm:p-5">
-          <div className="relative">
-            <Search className="pointer-events-none absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2 text-slate-400" />
-            <input
-              type="text"
-              value={searchInput}
-              onChange={(e) => setSearchInput(e.target.value)}
-              placeholder="Search announcements..."
-              className="campus-input pl-10 pr-9"
-            />
-            {searchInput && (
-              <button
-                type="button"
-                onClick={() => setSearchInput('')}
-                className="absolute top-1/2 right-3 -translate-y-1/2 text-slate-400 hover:text-slate-600"
-                aria-label="Clear search"
-              >
-                <X className="h-4 w-4" />
-              </button>
-            )}
-          </div>
+          <SearchInput
+            value={searchInput}
+            onChange={(e) => setSearchInput(e.target.value)}
+            onClear={() => setSearchInput('')}
+            placeholder="Search announcements..."
+            ariaLabel="Search announcements"
+          />
           <div className="mt-4 flex flex-wrap gap-2">
             <button
               type="button"
