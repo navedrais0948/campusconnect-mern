@@ -104,7 +104,7 @@ export default function DashboardLayout({ role = 'student', children }) {
         </div>
       </div>
 
-      <nav className="flex-1 space-y-1 px-3 py-3">
+      <nav aria-label={isAdmin ? 'Admin sidebar navigation' : 'Student sidebar navigation'} className="flex-1 space-y-1 px-3 py-3">
         {links.map((item) => {
           const Icon = item.icon;
           return (
@@ -200,7 +200,7 @@ export default function DashboardLayout({ role = 'student', children }) {
           </span>
         </header>
 
-        <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-6 sm:px-6 lg:px-8 lg:py-8">
+        <main id="main-content" tabIndex={-1} className="mx-auto w-full max-w-6xl flex-1 px-4 py-6 outline-none sm:px-6 lg:px-8 lg:py-8">
           {children}
         </main>
       </div>
