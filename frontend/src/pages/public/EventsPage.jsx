@@ -3,6 +3,7 @@ import { useSearchParams } from 'react-router-dom';
 import { Calendar, Search, SlidersHorizontal, X } from 'lucide-react';
 import PublicLayout from '../../components/PublicLayout';
 import EventCard from '../../components/EventCard';
+import Pagination from '../../components/Pagination';
 import {
   EmptyState,
   ErrorState,
@@ -18,6 +19,8 @@ export default function EventsPage() {
   const initialSearch = searchParams.get('search') || '';
 
   const [events, setEvents] = useState([]);
+  const [pagination, setPagination] = useState({ total: 0, page: 1, limit: 9, pages: 1 });
+  const [page, setPage] = useState(1);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
 
@@ -47,23 +50,28 @@ export default function EventsPage() {
     setLoading(true);
     setError('');
     try {
-      const params = { sort };
+      const params = { sort, page, limit: 9 };
       if (category !== 'All') params.category = category;
       if (debouncedSearch) params.search = debouncedSearch;
       if (upcomingOnly) params.upcoming = 'true';
 
       const { data } = await eventsApi.list(params);
       setEvents(data.data.events || []);
+      setPagination(data.data.pagination || { total: 0, page, limit: 9, pages: 1 });
     } catch (err) {
       setError(getErrorMessage(err));
     } finally {
       setLoading(false);
     }
-  }, [category, debouncedSearch, upcomingOnly, sort]);
+  }, [category, debouncedSearch, upcomingOnly, sort, page]);
 
   useEffect(() => {
     fetchEvents();
   }, [fetchEvents]);
+
+  useEffect(() => {
+    setPage(1);
+  }, [category, debouncedSearch, upcomingOnly, sort]);
 
   const resetFilters = () => {
     setSearchInput('');
@@ -71,6 +79,7 @@ export default function EventsPage() {
     setCategory('All');
     setUpcomingOnly(false);
     setSort('date_asc');
+    setPage(1);
   };
 
   const hasActiveFilters =
@@ -207,11 +216,23 @@ export default function EventsPage() {
             }
           />
         ) : (
-          <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
-            {events.map((event) => (
-              <EventCard key={event._id} event={event} />
-            ))}
-          </div>
+          <>
+            <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+              {events.map((event) => (
+                <EventCard key={event._id} event={event} />
+              ))}
+            </div>
+            <Pagination
+              page={pagination.page}
+              pages={pagination.pages}
+              total={pagination.total}
+              limit={pagination.limit}
+              onPageChange={(nextPage) => {
+                setPage(nextPage);
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+              }}
+            />
+          </>
         )}
       </div>
     </PublicLayout>
