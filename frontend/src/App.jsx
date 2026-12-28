@@ -4,6 +4,7 @@ import { Toaster } from 'react-hot-toast';
 import { AuthProvider } from './context/AuthContext';
 import ProtectedRoute from './components/ProtectedRoute';
 import ErrorBoundary from './components/ErrorBoundary';
+import { useDocumentTitle } from './hooks/useDocumentTitle';
 
 // Public pages
 import LandingPage from './pages/public/LandingPage';
@@ -29,8 +30,31 @@ import EventRegistrationsPage from './pages/admin/EventRegistrationsPage';
 import AdminProfilePage from './pages/admin/AdminProfilePage';
 import ManageStudentsPage from './pages/admin/ManageStudentsPage';
 
+const ROUTE_TITLES = [
+  [/^\/$/, ''],
+  [/^\/events$/, 'Events'],
+  [/^\/events\/[^/]+$/, 'Event Details'],
+  [/^\/announcements$/, 'Announcements'],
+  [/^\/register$/, 'Student Registration'],
+  [/^\/login$/, 'Student Login'],
+  [/^\/admin\/login$/, 'Admin Login'],
+  [/^\/student\/dashboard$/, 'Student Dashboard'],
+  [/^\/student\/registrations$/, 'My Registrations'],
+  [/^\/student\/profile$/, 'My Profile'],
+  [/^\/admin\/dashboard$/, 'Admin Dashboard'],
+  [/^\/admin\/events$/, 'Manage Events'],
+  [/^\/admin\/events\/new$/, 'Create Event'],
+  [/^\/admin\/events\/[^/]+\/edit$/, 'Edit Event'],
+  [/^\/admin\/events\/[^/]+\/registrations$/, 'Event Registrations'],
+  [/^\/admin\/announcements$/, 'Manage Announcements'],
+  [/^\/admin\/students$/, 'Registered Students'],
+  [/^\/admin\/profile$/, 'Admin Profile'],
+];
+
 function ScrollToTop() {
   const { pathname } = useLocation();
+  const matched = ROUTE_TITLES.find(([re]) => re.test(pathname));
+  useDocumentTitle(matched ? matched[1] : 'Page Not Found');
   useEffect(() => {
     window.scrollTo({ top: 0, behavior: 'instant' });
   }, [pathname]);
