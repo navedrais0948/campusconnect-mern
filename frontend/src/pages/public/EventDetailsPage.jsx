@@ -18,6 +18,7 @@ import {
 import toast from 'react-hot-toast';
 import PublicLayout from '../../components/PublicLayout';
 import ConfirmModal from '../../components/ConfirmModal';
+import EventCard from '../../components/EventCard';
 import { ErrorState, PageLoader } from '../../components/StatusViews';
 import { eventsApi, registrationsApi } from '../../api/services';
 import { useAuth } from '../../context/AuthContext';
@@ -36,6 +37,7 @@ export default function EventDetailsPage() {
   const { isAuthenticated, isAdmin, isStudent } = useAuth();
 
   const [event, setEvent] = useState(null);
+  const [relatedEvents, setRelatedEvents] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [submitting, setSubmitting] = useState(false);
@@ -57,6 +59,24 @@ export default function EventDetailsPage() {
   useEffect(() => {
     fetchEvent();
   }, [fetchEvent]);
+
+  useEffect(() => {
+    if (!event?.category || !event?._id) return;
+    let active = true;
+    eventsApi
+      .list({ category: event.category, upcoming: 'true', limit: 4 })
+      .then(({ data }) => {
+        if (!active) return;
+        const list = (data.data.events || []).filter((e) => e._id !== event._id).slice(0, 3);
+        setRelatedEvents(list);
+      })
+      .catch(() => {
+        if (active) setRelatedEvents([]);
+      });
+    return () => {
+      active = false;
+    };
+  }, [event?.category, event?._id]);
 
   const handleRegister = async () => {
     if (!isAuthenticated) {
@@ -380,6 +400,22 @@ export default function EventDetailsPage() {
             </div>
           </aside>
         </div>
+
+        {relatedEvents.length > 0 && (
+          <section className="mt-12 border-t border-slate-200/80 pt-10">
+            <h2 className="font-display text-2xl font-extrabold text-slate-900">
+              More {event.category} Events
+            </h2>
+            <p className="mt-1 text-sm text-slate-500">
+              Other upcoming events you might be interested in.
+            </p>
+            <div className="mt-6 grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+              {relatedEvents.map((item) => (
+                <EventCard key={item._id} event={item} />
+              ))}
+            </div>
+          </section>
+        )}
       </div>
 
       <ConfirmModal
