@@ -10,7 +10,9 @@
     "dev": "nodemon src/server.js",
     "seed": "node src/seed/seedSampleData.js",
     "seed:admin": "node src/seed/seedAdmin.js",
-    "check": "node --check src/server.js"
+    "check": "node --check src/server.js",
+    "test": "node --test tests/**/*.test.js",
+    "test:unit": "node --test tests/models/*.test.js tests/utils/*.test.js tests/middleware/*.test.js"
   },
   "engines": {
     "node": ">=18.0.0"

@@ -11,6 +11,7 @@
     "build": "npm run build --prefix frontend",
     "start": "npm run start --prefix backend",
     "seed": "npm run seed --prefix backend",
-    "seed:admin": "npm run seed:admin --prefix backend"
+    "seed:admin": "npm run seed:admin --prefix backend",
+    "test:backend": "npm test --prefix backend"
   }
 }
