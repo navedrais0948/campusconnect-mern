@@ -1,8 +1,9 @@
 import { useEffect, useState } from 'react';
-import { Loader2, Mail, Save, User, GraduationCap } from 'lucide-react';
+import { Loader2, Mail, Save, User, GraduationCap, Lock, Eye, EyeOff } from 'lucide-react';
 import toast from 'react-hot-toast';
 import DashboardLayout from '../../components/DashboardLayout';
 import { PageHeader } from '../../components/StatusViews';
+import { authApi } from '../../api/services';
 import { useAuth } from '../../context/AuthContext';
 import { ACADEMIC_YEARS, formatDate, getErrorMessage } from '../../utils/formatters';
 
@@ -17,6 +18,14 @@ export default function StudentProfilePage() {
     bio: '',
   });
   const [saving, setSaving] = useState(false);
+  const [passwordForm, setPasswordForm] = useState({
+    currentPassword: '',
+    newPassword: '',
+    confirmNewPassword: '',
+  });
+  const [showPasswords, setShowPasswords] = useState(false);
+  const [changingPassword, setChangingPassword] = useState(false);
+  const [passwordError, setPasswordError] = useState('');
 
   useEffect(() => {
     refreshUser();
@@ -49,6 +58,39 @@ export default function StudentProfilePage() {
       toast.error(getErrorMessage(err));
     } finally {
       setSaving(false);
+    }
+  };
+
+  const handlePasswordChange = async (e) => {
+    e.preventDefault();
+    setPasswordError('');
+    if (passwordForm.newPassword.length < 8) {
+      setPasswordError('New password must be at least 8 characters long.');
+      return;
+    }
+    if (passwordForm.newPassword !== passwordForm.confirmNewPassword) {
+      setPasswordError('New passwords do not match.');
+      return;
+    }
+    if (passwordForm.currentPassword === passwordForm.newPassword) {
+      setPasswordError('New password must be different from your current password.');
+      return;
+    }
+
+    setChangingPassword(true);
+    try {
+      const { data } = await authApi.changePassword({
+        currentPassword: passwordForm.currentPassword,
+        newPassword: passwordForm.newPassword,
+      });
+      toast.success(data.message || 'Password updated successfully.');
+      setPasswordForm({ currentPassword: '', newPassword: '', confirmNewPassword: '' });
+    } catch (err) {
+      const msg = getErrorMessage(err);
+      setPasswordError(msg);
+      toast.error(msg);
+    } finally {
+      setChangingPassword(false);
     }
   };
 
@@ -241,6 +283,106 @@ export default function StudentProfilePage() {
                   <>
                     <Save className="h-4 w-4" />
                     Save Changes
+                  </>
+                )}
+              </button>
+            </div>
+          </form>
+        </section>
+
+        {/* Change Password */}
+        <section className="campus-card p-6 sm:p-8 lg:col-span-8 lg:col-start-5">
+          <div className="mb-6 flex items-center justify-between gap-2 border-b border-slate-100 pb-4">
+            <div className="flex items-center gap-2.5">
+              <Lock className="h-5 w-5 text-teal-600" />
+              <h3 className="font-display text-lg font-bold text-slate-900">Change Password</h3>
+            </div>
+            <button
+              type="button"
+              onClick={() => setShowPasswords((prev) => !prev)}
+              className="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-500 hover:text-slate-900"
+            >
+              {showPasswords ? <EyeOff className="h-3.5 w-3.5" /> : <Eye className="h-3.5 w-3.5" />}
+              {showPasswords ? 'Hide' : 'Show'}
+            </button>
+          </div>
+
+          {passwordError && (
+            <div className="mb-4 rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-700">
+              {passwordError}
+            </div>
+          )}
+
+          <form onSubmit={handlePasswordChange} className="space-y-4">
+            <div>
+              <label htmlFor="currentPassword" className="campus-label">
+                Current Password *
+              </label>
+              <input
+                id="currentPassword"
+                type={showPasswords ? 'text' : 'password'}
+                autoComplete="current-password"
+                required
+                value={passwordForm.currentPassword}
+                onChange={(e) =>
+                  setPasswordForm((prev) => ({ ...prev, currentPassword: e.target.value }))
+                }
+                placeholder="Enter your current password"
+                className="campus-input"
+              />
+            </div>
+
+            <div className="grid gap-4 sm:grid-cols-2">
+              <div>
+                <label htmlFor="newPassword" className="campus-label">
+                  New Password *
+                </label>
+                <input
+                  id="newPassword"
+                  type={showPasswords ? 'text' : 'password'}
+                  autoComplete="new-password"
+                  required
+                  minLength={8}
+                  value={passwordForm.newPassword}
+                  onChange={(e) =>
+                    setPasswordForm((prev) => ({ ...prev, newPassword: e.target.value }))
+                  }
+                  placeholder="Min. 8 characters"
+                  className="campus-input"
+                />
+              </div>
+
+              <div>
+                <label htmlFor="confirmNewPassword" className="campus-label">
+                  Confirm New Password *
+                </label>
+                <input
+                  id="confirmNewPassword"
+                  type={showPasswords ? 'text' : 'password'}
+                  autoComplete="new-password"
+                  required
+                  minLength={8}
+                  value={passwordForm.confirmNewPassword}
+                  onChange={(e) =>
+                    setPasswordForm((prev) => ({ ...prev, confirmNewPassword: e.target.value }))
+                  }
+                  placeholder="Re-enter new password"
+                  className="campus-input"
+                />
+              </div>
+            </div>
+
+            <div className="flex justify-end pt-2">
+              <button type="submit" disabled={changingPassword} className="btn-dark px-6">
+                {changingPassword ? (
+                  <>
+                    <Loader2 className="h-4 w-4 animate-spin" />
+                    Updating...
+                  </>
+                ) : (
+                  <>
+                    <Lock className="h-4 w-4" />
+                    Update Password
                   </>
                 )}
               </button>

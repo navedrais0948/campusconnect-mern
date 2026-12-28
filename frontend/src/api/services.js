@@ -10,6 +10,7 @@ export const authApi = {
   adminLogin: (payload) => api.post('/auth/admin/login', payload),
   me: () => api.get('/auth/me'),
   updateProfile: (payload) => api.put('/auth/profile', payload),
+  changePassword: (payload) => api.put('/auth/password', payload),
 };
 
 export const eventsApi = {
