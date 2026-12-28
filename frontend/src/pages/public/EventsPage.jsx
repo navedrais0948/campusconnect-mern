@@ -179,14 +179,48 @@ export default function EventsPage() {
           </div>
         </div>
 
-        {/* Results summary */}
+        {/* Results summary & active filter chips */}
         {!loading && !error && (
-          <p className="mb-5 text-sm font-medium text-slate-500">
-            Showing <span className="font-bold text-slate-900">{events.length}</span>{' '}
-            {events.length === 1 ? 'event' : 'events'}
-            {category !== 'All' ? ` in ${category}` : ''}
-            {debouncedSearch ? ` matching "${debouncedSearch}"` : ''}
-          </p>
+          <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
+            <p className="text-sm font-medium text-slate-500">
+              Showing <span className="font-bold text-slate-900">{pagination.total || events.length}</span>{' '}
+              {(pagination.total || events.length) === 1 ? 'event' : 'events'}
+            </p>
+            {hasActiveFilters && (
+              <div className="flex flex-wrap items-center gap-2">
+                {category !== 'All' && (
+                  <button
+                    type="button"
+                    onClick={() => setCategory('All')}
+                    className="inline-flex items-center gap-1 rounded-full border border-teal-200 bg-teal-50 px-2.5 py-1 text-xs font-semibold text-teal-800 hover:bg-teal-100"
+                  >
+                    Category: {category} <X className="h-3 w-3" />
+                  </button>
+                )}
+                {debouncedSearch && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setSearchInput('');
+                      setDebouncedSearch('');
+                    }}
+                    className="inline-flex items-center gap-1 rounded-full border border-slate-200 bg-white px-2.5 py-1 text-xs font-semibold text-slate-700 hover:bg-slate-100"
+                  >
+                    &ldquo;{debouncedSearch}&rdquo; <X className="h-3 w-3" />
+                  </button>
+                )}
+                {upcomingOnly && (
+                  <button
+                    type="button"
+                    onClick={() => setUpcomingOnly(false)}
+                    className="inline-flex items-center gap-1 rounded-full border border-amber-200 bg-amber-50 px-2.5 py-1 text-xs font-semibold text-amber-800 hover:bg-amber-100"
+                  >
+                    Upcoming only <X className="h-3 w-3" />
+                  </button>
+                )}
+              </div>
+            )}
+          </div>
         )}
 
         {/* Content */}
