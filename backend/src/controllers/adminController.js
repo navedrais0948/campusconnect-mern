@@ -50,6 +50,26 @@ export const getDashboardStats = asyncHandler(async (_req, res) => {
     registrationCount: countMap.get(event._id.toString()) || 0,
   }));
 
+  const upcomingAll = await Event.find({
+    status: { $in: ['upcoming', 'ongoing'] },
+    date: { $gte: startOfToday },
+  }).select('title category date venue capacity status');
+  const upcomingIds = upcomingAll.map((e) => e._id);
+  const upcomingCounts = await Registration.aggregate([
+    { $match: { event: { $in: upcomingIds }, status: 'registered' } },
+    { $group: { _id: '$event', count: { $sum: 1 } } },
+  ]);
+  const upcomingCountMap = new Map(upcomingCounts.map((c) => [c._id.toString(), c.count]));
+  const nearlyFullEvents = upcomingAll
+    .map((event) => {
+      const registrationCount = upcomingCountMap.get(event._id.toString()) || 0;
+      const fillPct = Math.round((registrationCount / (event.capacity || 1)) * 100);
+      return { ...event.toJSON(), registrationCount, fillPct };
+    })
+    .filter((e) => e.fillPct >= 80)
+    .sort((a, b) => b.fillPct - a.fillPct)
+    .slice(0, 5);
+
   res.json({
     success: true,
     data: {
@@ -66,6 +86,7 @@ export const getDashboardStats = asyncHandler(async (_req, res) => {
         category: c._id,
         count: c.count,
       })),
+      nearlyFullEvents,
     },
   });
 });

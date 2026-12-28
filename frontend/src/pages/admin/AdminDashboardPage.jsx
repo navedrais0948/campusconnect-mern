@@ -46,6 +46,7 @@ export default function AdminDashboardPage() {
   const recentEvents = data?.recentEvents || [];
   const recentRegistrations = data?.recentRegistrations || [];
   const categoryBreakdown = data?.categoryBreakdown || [];
+  const nearlyFullEvents = data?.nearlyFullEvents || [];
   const maxCategoryCount = Math.max(1, ...categoryBreakdown.map((c) => c.count));
 
   return (
@@ -213,6 +214,45 @@ export default function AdminDashboardPage() {
               )}
             </section>
           </div>
+
+          {/* Nearly full events alert */}
+          {nearlyFullEvents.length > 0 && (
+            <section className="rounded-2xl border border-amber-200 bg-amber-50/70 p-5">
+              <div className="mb-3 flex items-center justify-between gap-2">
+                <h2 className="font-display text-base font-bold text-amber-900">
+                  Capacity Alerts (80%+ Full)
+                </h2>
+                <Link to="/admin/events" className="text-xs font-semibold text-amber-800 hover:underline">
+                  Review Events
+                </Link>
+              </div>
+              <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+                {nearlyFullEvents.map((ev) => (
+                  <Link
+                    key={ev._id}
+                    to={`/admin/events/${ev._id}/registrations`}
+                    className="rounded-xl border border-amber-200/80 bg-white p-3.5 transition-colors hover:border-amber-300"
+                  >
+                    <p className="truncate font-display text-sm font-bold text-slate-900">
+                      {ev.title}
+                    </p>
+                    <div className="mt-1.5 flex items-center justify-between text-xs">
+                      <span className="text-slate-500">
+                        {ev.registrationCount} / {ev.capacity} seats
+                      </span>
+                      <span className="font-bold text-amber-700">{ev.fillPct}%</span>
+                    </div>
+                    <div className="mt-1.5 h-1.5 w-full overflow-hidden rounded-full bg-amber-100">
+                      <div
+                        className={`h-full rounded-full ${ev.fillPct >= 100 ? 'bg-rose-500' : 'bg-amber-500'}`}
+                        style={{ width: `${Math.min(100, ev.fillPct)}%` }}
+                      />
+                    </div>
+                  </Link>
+                ))}
+              </div>
+            </section>
+          )}
 
           {/* Recent Registrations */}
           <section className="campus-card p-6">
