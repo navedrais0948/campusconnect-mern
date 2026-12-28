@@ -44,6 +44,7 @@ export default function EventDetailsPage() {
   const [relatedEvents, setRelatedEvents] = useState([]);
   const [linkedAnnouncements, setLinkedAnnouncements] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [imgFailed, setImgFailed] = useState(false);
   const [error, setError] = useState('');
   const [submitting, setSubmitting] = useState(false);
   const [confirmCancelOpen, setConfirmCancelOpen] = useState(false);
@@ -52,6 +53,7 @@ export default function EventDetailsPage() {
     setLoading(true);
     setError('');
     try {
+      setImgFailed(false);
       const { data } = await eventsApi.getById(id);
       setEvent(data.data.event);
     } catch (err) {
@@ -175,11 +177,12 @@ export default function EventDetailsPage() {
           <div className="space-y-6 lg:col-span-8">
             <div className="campus-card overflow-hidden">
               <div className="relative h-64 w-full bg-slate-900 sm:h-80">
-                {event.imageUrl ? (
+                {event.imageUrl && !imgFailed ? (
                   <img
                     src={event.imageUrl}
                     alt={event.title}
                     className="h-full w-full object-cover"
+                    onError={() => setImgFailed(true)}
                   />
                 ) : (
                   <div className={`flex h-full w-full items-end bg-gradient-to-br ${gradient} p-8`}>

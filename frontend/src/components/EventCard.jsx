@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Calendar, Clock, MapPin, Users, CheckCircle2, ArrowRight } from 'lucide-react';
 import {
@@ -8,6 +9,7 @@ import {
 } from '../utils/formatters';
 
 export default function EventCard({ event }) {
+  const [imgFailed, setImgFailed] = useState(false);
   const gradient =
     DEFAULT_EVENT_GRADIENTS[event.category] || 'from-slate-900 via-slate-800 to-teal-900';
   const regCount = event.registrationCount ?? 0;
@@ -21,12 +23,13 @@ export default function EventCard({ event }) {
     >
       {/* Visual header */}
       <div className="relative h-44 w-full overflow-hidden bg-slate-900">
-        {event.imageUrl ? (
+        {event.imageUrl && !imgFailed ? (
           <img
             src={event.imageUrl}
             alt={event.title}
             className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
             loading="lazy"
+            onError={() => setImgFailed(true)}
           />
         ) : (
           <div className={`flex h-full w-full items-end bg-gradient-to-br ${gradient} p-5`}>
