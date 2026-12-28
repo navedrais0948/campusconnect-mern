@@ -1,11 +1,12 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Calendar, Clock, MapPin, Ticket, XCircle, ArrowRight } from 'lucide-react';
+import { Calendar, CalendarPlus, Clock, MapPin, Search, Ticket, X, XCircle, ArrowRight } from 'lucide-react';
 import toast from 'react-hot-toast';
 import DashboardLayout from '../../components/DashboardLayout';
 import ConfirmModal from '../../components/ConfirmModal';
 import { EmptyState, ErrorState, PageHeader, PageLoader } from '../../components/StatusViews';
 import { registrationsApi } from '../../api/services';
+import { downloadEventIcs } from '../../utils/calendar';
 import {
   formatDate,
   getCategoryBadgeClass,
@@ -18,6 +19,7 @@ export default function MyRegistrationsPage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [tab, setTab] = useState('registered');
+  const [search, setSearch] = useState('');
   const [selected, setSelected] = useState(null);
   const [cancelling, setCancelling] = useState(false);
 
@@ -55,7 +57,16 @@ export default function MyRegistrationsPage() {
 
   const activeCount = registrations.filter((r) => r.status === 'registered').length;
   const cancelledCount = registrations.filter((r) => r.status === 'cancelled').length;
-  const filtered = registrations.filter((r) => r.status === tab);
+  const filtered = registrations.filter((r) => {
+    if (r.status !== tab) return false;
+    if (!search.trim()) return true;
+    const q = search.toLowerCase();
+    return (
+      (r.event?.title || '').toLowerCase().includes(q) ||
+      (r.event?.venue || '').toLowerCase().includes(q) ||
+      (r.event?.category || '').toLowerCase().includes(q)
+    );
+  });
 
   return (
     <DashboardLayout role="student">
@@ -71,25 +82,47 @@ export default function MyRegistrationsPage() {
         }
       />
 
-      {/* Tabs */}
-      <div className="mb-6 flex items-center gap-2 border-b border-slate-200">
-        {[
-          { key: 'registered', label: `Active (${activeCount})` },
-          { key: 'cancelled', label: `Cancelled (${cancelledCount})` },
-        ].map((item) => (
-          <button
-            key={item.key}
-            type="button"
-            onClick={() => setTab(item.key)}
-            className={`border-b-2 px-4 py-2.5 text-sm font-semibold transition-colors ${
-              tab === item.key
-                ? 'border-teal-600 text-teal-700'
-                : 'border-transparent text-slate-500 hover:text-slate-900'
-            }`}
-          >
-            {item.label}
-          </button>
-        ))}
+      {/* Tabs & search */}
+      <div className="mb-6 flex flex-col gap-3 border-b border-slate-200 pb-3 sm:flex-row sm:items-end sm:justify-between">
+        <div className="flex items-center gap-2">
+          {[
+            { key: 'registered', label: `Active (${activeCount})` },
+            { key: 'cancelled', label: `Cancelled (${cancelledCount})` },
+          ].map((item) => (
+            <button
+              key={item.key}
+              type="button"
+              onClick={() => setTab(item.key)}
+              className={`border-b-2 px-4 py-2 text-sm font-semibold transition-colors ${
+                tab === item.key
+                  ? 'border-teal-600 text-teal-700'
+                  : 'border-transparent text-slate-500 hover:text-slate-900'
+              }`}
+            >
+              {item.label}
+            </button>
+          ))}
+        </div>
+        <div className="relative w-full sm:w-72">
+          <Search className="pointer-events-none absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2 text-slate-400" />
+          <input
+            type="text"
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+            placeholder="Filter registrations..."
+            className="campus-input py-2 pl-10 pr-8 text-xs"
+          />
+          {search && (
+            <button
+              type="button"
+              onClick={() => setSearch('')}
+              className="absolute top-1/2 right-2.5 -translate-y-1/2 text-slate-400 hover:text-slate-600"
+              aria-label="Clear filter"
+            >
+              <X className="h-3.5 w-3.5" />
+            </button>
+          )}
+        </div>
       </div>
 
       {loading ? (
@@ -177,6 +210,20 @@ export default function MyRegistrationsPage() {
                 </div>
 
                 <div className="flex shrink-0 flex-wrap items-center gap-2.5">
+                  {reg.status === 'registered' && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        downloadEventIcs(ev);
+                        toast.success('Calendar file downloaded (.ics).');
+                      }}
+                      className="btn-secondary py-2 text-xs"
+                      title="Add to calendar"
+                    >
+                      <CalendarPlus className="h-3.5 w-3.5" />
+                      .ics
+                    </button>
+                  )}
                   <Link to={`/events/${ev._id}`} className="btn-secondary py-2 text-xs">
                     Details
                     <ArrowRight className="h-3.5 w-3.5" />
