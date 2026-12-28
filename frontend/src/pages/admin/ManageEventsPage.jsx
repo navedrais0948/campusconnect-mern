@@ -195,9 +195,81 @@ export default function ManageEventsPage() {
           }
         />
       ) : (
-        <div className="campus-card overflow-hidden">
-          <div className="overflow-x-auto">
-            <table className="w-full min-w-[760px] text-left text-sm">
+        <>
+          {/* Mobile card view */}
+          <div className="space-y-3 md:hidden">
+            {events.map((ev) => (
+              <div key={ev._id} className="campus-card space-y-3 p-4">
+                <div className="flex items-start justify-between gap-2">
+                  <div className="min-w-0">
+                    <p className="font-display text-sm font-bold text-slate-900">{ev.title}</p>
+                    <p className="text-xs text-slate-500">{ev.venue}</p>
+                  </div>
+                  <span className="shrink-0 text-xs font-bold text-slate-800">
+                    {ev.registrationCount}/{ev.capacity}
+                  </span>
+                </div>
+                <div className="flex flex-wrap items-center gap-2 text-xs">
+                  <span
+                    className={`rounded-full border px-2.5 py-0.5 text-[11px] font-semibold ${getCategoryBadgeClass(
+                      ev.category
+                    )}`}
+                  >
+                    {ev.category}
+                  </span>
+                  <span className="text-slate-600">{formatDate(ev.date)}</span>
+                  <select
+                    value={ev.status}
+                    onChange={(e) => handleQuickStatusChange(ev, e.target.value)}
+                    aria-label={`Change status for ${ev.title}`}
+                    className={`rounded-full border px-2.5 py-0.5 text-[11px] font-semibold capitalize ${getStatusBadgeClass(
+                      ev.status
+                    )}`}
+                  >
+                    {EVENT_STATUSES.map((s) => (
+                      <option key={s.value} value={s.value} className="bg-white text-slate-900">
+                        {s.label}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+                <div className="flex flex-wrap items-center gap-2 border-t border-slate-100 pt-3">
+                  <Link
+                    to={`/admin/events/${ev._id}/registrations`}
+                    className="btn-secondary py-1.5 text-xs"
+                  >
+                    <Users className="h-3.5 w-3.5" /> Roster
+                  </Link>
+                  <Link
+                    to={`/admin/events/${ev._id}/edit`}
+                    className="btn-secondary py-1.5 text-xs"
+                  >
+                    <Edit3 className="h-3.5 w-3.5" /> Edit
+                  </Link>
+                  <button
+                    type="button"
+                    onClick={() => navigate('/admin/events/new', { state: { cloneFrom: ev } })}
+                    className="btn-secondary py-1.5 text-xs"
+                  >
+                    <Copy className="h-3.5 w-3.5" /> Clone
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setToDelete(ev)}
+                    className="ml-auto rounded-lg p-1.5 text-rose-600 hover:bg-rose-50"
+                    aria-label={`Delete ${ev.title}`}
+                  >
+                    <Trash2 className="h-4 w-4" />
+                  </button>
+                </div>
+              </div>
+            ))}
+          </div>
+
+          {/* Desktop table view */}
+          <div className="campus-card hidden overflow-hidden md:block">
+            <div className="overflow-x-auto">
+              <table className="w-full min-w-[760px] text-left text-sm">
               <thead className="border-b border-slate-200 bg-slate-50/80 text-xs uppercase tracking-wider text-slate-500">
                 <tr>
                   <th className="px-5 py-3.5 font-semibold">Event</th>
@@ -299,7 +371,8 @@ export default function ManageEventsPage() {
               </tbody>
             </table>
           </div>
-        </div>
+          </div>
+        </>
       )}
 
       <ConfirmModal
