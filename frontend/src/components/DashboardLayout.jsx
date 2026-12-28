@@ -13,6 +13,7 @@ import {
   X,
   ExternalLink,
   ShieldCheck,
+  Users,
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import toast from 'react-hot-toast';
@@ -30,6 +31,7 @@ const adminLinks = [
   { to: '/admin/events', label: 'Manage Events', icon: CalendarCog },
   { to: '/admin/events/new', label: 'Create Event', icon: PlusCircle },
   { to: '/admin/announcements', label: 'Announcements', icon: Megaphone },
+  { to: '/admin/students', label: 'Students', icon: Users },
   { to: '/admin/profile', label: 'My Profile', icon: User },
 ];
 

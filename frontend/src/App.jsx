@@ -26,6 +26,7 @@ import EventFormPage from './pages/admin/EventFormPage';
 import ManageAnnouncementsPage from './pages/admin/ManageAnnouncementsPage';
 import EventRegistrationsPage from './pages/admin/EventRegistrationsPage';
 import AdminProfilePage from './pages/admin/AdminProfilePage';
+import ManageStudentsPage from './pages/admin/ManageStudentsPage';
 
 function ScrollToTop() {
   const { pathname } = useLocation();
@@ -143,6 +144,14 @@ export default function App() {
             element={
               <ProtectedRoute role="admin">
                 <ManageAnnouncementsPage />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/admin/students"
+            element={
+              <ProtectedRoute role="admin">
+                <ManageStudentsPage />
               </ProtectedRoute>
             }
           />

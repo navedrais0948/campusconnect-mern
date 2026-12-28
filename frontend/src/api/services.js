@@ -38,4 +38,5 @@ export const announcementsApi = {
 
 export const adminApi = {
   stats: () => api.get('/admin/stats'),
+  students: (params = {}) => api.get('/admin/students', { params }),
 };
