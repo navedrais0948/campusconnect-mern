@@ -5,7 +5,7 @@ import toast from 'react-hot-toast';
 import PublicLayout from '../../components/PublicLayout';
 import PasswordStrengthMeter from '../../components/PasswordStrengthMeter';
 import { useAuth } from '../../context/AuthContext';
-import { ACADEMIC_YEARS, getErrorMessage } from '../../utils/formatters';
+import { ACADEMIC_YEARS, getErrorMessage, getFieldErrors } from '../../utils/formatters';
 
 export default function StudentRegisterPage() {
   const { registerStudent } = useAuth();
@@ -23,15 +23,20 @@ export default function StudentRegisterPage() {
   const [showPassword, setShowPassword] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState('');
+  const [fieldErrors, setFieldErrors] = useState({});
 
   const handleChange = (e) => {
     setForm((prev) => ({ ...prev, [e.target.name]: e.target.value }));
     if (error) setError('');
+    if (fieldErrors[e.target.name]) {
+      setFieldErrors((prev) => ({ ...prev, [e.target.name]: undefined }));
+    }
   };
 
   const handleSubmit = async (e) => {
     e.preventDefault();
     setError('');
+    setFieldErrors({});
 
     if (form.name.trim().length < 2) {
       setError('Please enter your full name.');
@@ -60,6 +65,7 @@ export default function StudentRegisterPage() {
       navigate('/student/dashboard');
     } catch (err) {
       const msg = getErrorMessage(err);
+      setFieldErrors(getFieldErrors(err));
       setError(msg);
       toast.error(msg);
     } finally {
@@ -116,8 +122,17 @@ export default function StudentRegisterPage() {
             </div>
 
             {error && (
-              <div className="mb-5 rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-700">
-                {error}
+              <div role="alert" className="mb-5 rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-700">
+                <p>{error}</p>
+                {Object.keys(fieldErrors).length > 1 && (
+                  <ul className="mt-1.5 list-disc pl-5 text-xs space-y-0.5">
+                    {Object.entries(fieldErrors).map(([field, msg]) => (
+                      <li key={field}>
+                        <span className="font-semibold capitalize">{field}:</span> {msg}
+                      </li>
+                    ))}
+                  </ul>
+                )}
               </div>
             )}
 

@@ -6,7 +6,7 @@ import PasswordStrengthMeter from '../../components/PasswordStrengthMeter';
 import { PageHeader } from '../../components/StatusViews';
 import { authApi } from '../../api/services';
 import { useAuth } from '../../context/AuthContext';
-import { ACADEMIC_YEARS, formatDate, getErrorMessage } from '../../utils/formatters';
+import { ACADEMIC_YEARS, formatDate, getErrorMessage, getFieldErrors } from '../../utils/formatters';
 
 export default function StudentProfilePage() {
   const { user, updateProfile, stats, refreshUser } = useAuth();
@@ -19,6 +19,7 @@ export default function StudentProfilePage() {
     bio: '',
   });
   const [saving, setSaving] = useState(false);
+  const [profileErrors, setProfileErrors] = useState({});
   const [passwordForm, setPasswordForm] = useState({
     currentPassword: '',
     newPassword: '',
@@ -52,10 +53,12 @@ export default function StudentProfilePage() {
   const handleSubmit = async (e) => {
     e.preventDefault();
     setSaving(true);
+    setProfileErrors({});
     try {
       await updateProfile(form);
       toast.success('Profile updated successfully.');
     } catch (err) {
+      setProfileErrors(getFieldErrors(err));
       toast.error(getErrorMessage(err));
     } finally {
       setSaving(false);
@@ -164,6 +167,17 @@ export default function StudentProfilePage() {
           </div>
 
           <form onSubmit={handleSubmit} className="space-y-4">
+            {Object.keys(profileErrors).length > 0 && (
+              <div role="alert" className="rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-700">
+                <ul className="list-disc pl-5 text-xs space-y-0.5">
+                  {Object.entries(profileErrors).map(([field, msg]) => (
+                    <li key={field}>
+                      <span className="font-semibold capitalize">{field}:</span> {msg}
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            )}
             <div className="grid gap-4 sm:grid-cols-2">
               <div className="sm:col-span-2">
                 <label htmlFor="name" className="campus-label">
