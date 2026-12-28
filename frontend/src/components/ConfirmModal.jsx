@@ -1,3 +1,4 @@
+import { useEffect, useRef } from 'react';
 import { AlertTriangle, Loader2, X } from 'lucide-react';
 
 export default function ConfirmModal({
@@ -11,6 +12,25 @@ export default function ConfirmModal({
   onConfirm,
   onCancel,
 }) {
+  const cancelBtnRef = useRef(null);
+
+  useEffect(() => {
+    if (!open) return undefined;
+    const prevActive = document.activeElement;
+    cancelBtnRef.current?.focus();
+
+    const handleKey = (e) => {
+      if (e.key === 'Escape' && !loading) {
+        onCancel?.();
+      }
+    };
+    window.addEventListener('keydown', handleKey);
+    return () => {
+      window.removeEventListener('keydown', handleKey);
+      prevActive?.focus?.();
+    };
+  }, [open, loading, onCancel]);
+
   if (!open) return null;
 
   return (
@@ -19,6 +39,7 @@ export default function ConfirmModal({
       role="dialog"
       aria-modal="true"
       aria-labelledby="confirm-modal-title"
+      aria-describedby="confirm-modal-desc"
     >
       <div
         className="fixed inset-0 bg-slate-950/60 backdrop-blur-xs"
@@ -49,12 +70,13 @@ export default function ConfirmModal({
             <h3 id="confirm-modal-title" className="font-display text-lg font-bold text-slate-900">
               {title}
             </h3>
-            <p className="mt-1.5 text-sm leading-relaxed text-slate-600">{message}</p>
+            <p id="confirm-modal-desc" className="mt-1.5 text-sm leading-relaxed text-slate-600">{message}</p>
           </div>
         </div>
 
         <div className="mt-6 flex items-center justify-end gap-2.5">
           <button
+            ref={cancelBtnRef}
             type="button"
             onClick={onCancel}
             disabled={loading}
