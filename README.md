@@ -61,8 +61,9 @@ CampusConnect centralizes college event discovery and campus notices into one re
 | Layer | Technologies |
 | --- | --- |
 | **Frontend** | React.js (`^19.3.1`), Vite (`^8.4.6`), Tailwind CSS (`^4.3.5`), React Router (`^7.18.8`), Axios, Lucide React, React Hot Toast |
-| **Backend** | Node.js (`>=18.0.0`), Express.js (`^5.3.0`), Mongoose (`^9.13.7`), JSON Web Token (`jsonwebtoken`), `bcryptjs`, `express-validator`, Helmet, CORS, Morgan, `express-rate-limit` |
+| **Backend** | Node.js (`^20.19.0 \|\| >=22.12.0`), Express.js (`^5.3.0`), Mongoose (`^9.13.7`), JSON Web Token (`jsonwebtoken`), `bcryptjs`, `express-validator`, Helmet, CORS, Morgan, `express-rate-limit` |
 | **Database** | MongoDB (MongoDB Atlas or local MongoDB) |
+| **Testing & Tooling** | Node.js built-in `node:test`, Vitest, React Testing Library, jsdom |
 | **Deployment & VCS** | Vercel (Frontend), Render (Backend), Git & GitHub |
 
 ---
@@ -222,6 +223,9 @@ Verify server and database connectivity at `http://localhost:5000/api/health`:
 | `npm start` | Start backend in production mode (`node src/server.js`) |
 | `npm run seed:admin` | Seed initial admin user from `backend/.env` |
 | `npm run seed` | Seed clearly labeled `[Sample]` events and announcements |
+| `npm run test:backend` | Run backend `node:test` unit & opt-in integration suites |
+| `npm run test:frontend` | Run frontend Vitest + React Testing Library test suite |
+| `npm test` | Run both backend and frontend test suites |
 
 ---
 
@@ -278,18 +282,19 @@ Verify server and database connectivity at `http://localhost:5000/api/health`:
 
 ## API Testing & Verification
 
-There is currently no committed `npm test` script in `package.json`. During development, the backend was verified against a live MongoDB Atlas database using an end-to-end verification script (**32 passed, 0 failed**), followed by automatic cleanup of all temporary test records:
+CampusConnect includes automated test suites for both backend and frontend:
 
-- Health check returning `200` (`healthy` / `connected`) and `503` when disconnected.
-- Admin login, student registration (including privilege-escalation blocking), duplicate registration rejection (`409`), wrong-password rejection (`401`), and cross-portal restrictions (`403`).
-- Authenticated `GET /api/auth/me` and `PUT /api/auth/profile`.
-- Unauthorized access (`401`), tampered JWT rejection (`401`), and student blocking (`403`) on admin endpoints (`/api/admin/stats`, `POST /api/events`, `POST /api/announcements`, `GET /api/events/:id/registrations`).
-- Full Event CRUD, search/category filtering, cascading registration cleanup on event deletion.
-- Student event registration, duplicate registration prevention (`409`), live seat count updates, roster access, cancellation, and re-registration after cancellation.
-- Full Announcement CRUD (including pinned flag and linked event).
-- Live admin dashboard statistics (`GET /api/admin/stats`).
-- Reverse-proxy compatibility check with `X-Forwarded-For` (`trust proxy` enabled, zero rate-limiter warnings).
-- Frontend production build (`npm run build`) and visual checks of public/auth routes via headless Chrome screenshots.
+- **Backend (`npm run test:backend`):** 22 unit tests across all 4 Mongoose models, JWT/ApiError utilities, and auth/requestId/errorHandler middleware, plus 3 opt-in API integration suites (which safely skip unless `TEST_API_URL` and `TEST_ADMIN_*` are configured).
+- **Frontend (`npm run test:frontend`):** 16 Vitest + React Testing Library tests covering formatters, `.ics` calendar export, safe CSV escaping, `EventCard`, `ConfirmModal`, `Pagination`, and `ProtectedRoute`.
+- See [docs/TESTING.md](docs/TESTING.md) for details and the live demo checklist.
+
+## Additional Documentation
+
+- [Architecture & ER Diagram](docs/ARCHITECTURE.md)
+- [Full REST API Reference](docs/API.md)
+- [Deployment Playbook (Render, Vercel & Atlas)](docs/DEPLOYMENT.md)
+- [Testing Guide](docs/TESTING.md)
+- [Contributing Guidelines](CONTRIBUTING.md)
 
 ---
 
