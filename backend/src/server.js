@@ -15,6 +15,9 @@ validateEnv();
 
 const app = express();
 
+// Trust the first reverse proxy (e.g., Render) so rate limiting uses client IPs accurately
+app.set('trust proxy', 1);
+
 // Security headers
 app.use(helmet());
 
@@ -41,7 +44,7 @@ app.use(express.urlencoded({ extended: true, limit: '1mb' }));
 // Health check endpoint (always accessible for monitoring & setup checks)
 app.get('/api/health', (_req, res) => {
   const dbStatus = getDbStatus();
-  res.status(dbStatus === 'connected' ? 200 : 200).json({
+  res.status(dbStatus === 'connected' ? 200 : 503).json({
     success: true,
     service: 'CampusConnect API',
     status: dbStatus === 'connected' ? 'healthy' : 'degraded',
