@@ -3,7 +3,7 @@ import cors from 'cors';
 import helmet from 'helmet';
 import morgan from 'morgan';
 import { env, validateEnv } from './config/env.js';
-import { connectDB, getDbStatus } from './config/db.js';
+import { connectDB, disconnectDB, getDbStatus } from './config/db.js';
 import { errorHandler, notFoundHandler } from './middleware/errorHandler.js';
 import { ApiError } from './utils/ApiError.js';
 import authRoutes from './routes/authRoutes.js';
@@ -69,10 +69,28 @@ app.use(errorHandler);
 
 const startServer = async () => {
   await connectDB();
-  app.listen(env.port, () => {
+  const server = app.listen(env.port, () => {
     console.log(`[Server] CampusConnect API running at http://localhost:${env.port}`);
     console.log(`[Server] Health check: http://localhost:${env.port}/api/health`);
   });
+
+  let shuttingDown = false;
+  const shutdown = async (signal) => {
+    if (shuttingDown) return;
+    shuttingDown = true;
+    console.log(`\n[Server] Received ${signal}. Shutting down gracefully...`);
+    server.close(async () => {
+      await disconnectDB();
+      process.exit(0);
+    });
+    setTimeout(async () => {
+      await disconnectDB();
+      process.exit(1);
+    }, 10000).unref();
+  };
+
+  process.on('SIGINT', () => shutdown('SIGINT'));
+  process.on('SIGTERM', () => shutdown('SIGTERM'));
 };
 
 startServer();

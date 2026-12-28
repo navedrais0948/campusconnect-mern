@@ -33,3 +33,13 @@ export const getDbStatus = () => {
   };
   return states[mongoose.connection.readyState] || 'unknown';
 };
+
+export const disconnectDB = async () => {
+  if (mongoose.connection.readyState === 0) return;
+  try {
+    await mongoose.connection.close();
+    console.log('[Database] MongoDB connection closed cleanly.');
+  } catch (error) {
+    console.error(`[Database] Error closing MongoDB connection: ${error.message}`);
+  }
+};
