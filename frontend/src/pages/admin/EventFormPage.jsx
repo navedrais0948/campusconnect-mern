@@ -3,6 +3,7 @@ import { Link, useLocation, useNavigate, useParams } from 'react-router-dom';
 import { ArrowLeft, Loader2, Save } from 'lucide-react';
 import toast from 'react-hot-toast';
 import DashboardLayout from '../../components/DashboardLayout';
+import EventCard from '../../components/EventCard';
 import { ErrorState, PageHeader, PageLoader } from '../../components/StatusViews';
 import { eventsApi } from '../../api/services';
 import {
@@ -39,6 +40,17 @@ export default function EventFormPage() {
   const [loading, setLoading] = useState(isEditing);
   const [error, setError] = useState('');
   const [submitting, setSubmitting] = useState(false);
+  const [isDirty, setIsDirty] = useState(false);
+
+  useEffect(() => {
+    if (!isDirty || submitting) return undefined;
+    const warn = (e) => {
+      e.preventDefault();
+      e.returnValue = '';
+    };
+    window.addEventListener('beforeunload', warn);
+    return () => window.removeEventListener('beforeunload', warn);
+  }, [isDirty, submitting]);
 
   useEffect(() => {
     if (!isEditing) {
@@ -103,6 +115,7 @@ export default function EventFormPage() {
 
   const handleChange = (e) => {
     const { name, value, type, checked } = e.target;
+    setIsDirty(true);
     setForm((prev) => ({
       ...prev,
       [name]: type === 'checkbox' ? checked : value,
@@ -384,6 +397,33 @@ export default function EventFormPage() {
                   e.currentTarget.style.display = 'none';
                 }}
               />
+            </div>
+          )}
+
+          {form.title.trim().length > 0 && (
+            <div className="border-t border-slate-100 pt-5">
+              <p className="mb-3 text-xs font-bold uppercase tracking-wider text-slate-400">
+                Live Card Preview
+              </p>
+              <div className="max-w-sm pointer-events-none">
+                <EventCard
+                  event={{
+                    _id: id || 'preview',
+                    title: form.title || 'Event Title',
+                    description: form.description || 'Event description preview...',
+                    category: form.category,
+                    date: form.date || new Date().toISOString(),
+                    startTime: form.startTime || '10:00 AM',
+                    venue: form.venue || 'Campus Venue',
+                    organizer: form.organizer || 'Campus Club',
+                    capacity: Number(form.capacity) || 50,
+                    registrationCount: 0,
+                    seatsLeft: Number(form.capacity) || 50,
+                    imageUrl: form.imageUrl.trim(),
+                    status: form.status,
+                  }}
+                />
+              </div>
             </div>
           )}
 
