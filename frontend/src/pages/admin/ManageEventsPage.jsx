@@ -3,6 +3,7 @@ import { Link, useNavigate } from 'react-router-dom';
 import {
   Calendar,
   Copy,
+  Download,
   Edit3,
   PlusCircle,
   Search,
@@ -16,6 +17,7 @@ import DashboardLayout from '../../components/DashboardLayout';
 import ConfirmModal from '../../components/ConfirmModal';
 import { EmptyState, ErrorState, PageHeader, PageLoader } from '../../components/StatusViews';
 import { eventsApi } from '../../api/services';
+import { downloadCsv } from '../../utils/csv';
 import {
   EVENT_CATEGORIES,
   EVENT_STATUSES,
@@ -84,6 +86,23 @@ export default function ManageEventsPage() {
     }
   };
 
+  const handleExportEvents = () => {
+    const headers = ['Title', 'Category', 'Status', 'Date', 'Start Time', 'Venue', 'Organizer', 'Registered', 'Capacity'];
+    const rows = events.map((ev) => [
+      ev.title,
+      ev.category,
+      ev.status,
+      formatDate(ev.date),
+      ev.startTime,
+      ev.venue,
+      ev.organizer,
+      ev.registrationCount ?? 0,
+      ev.capacity,
+    ]);
+    downloadCsv('campusconnect_events.csv', headers, rows);
+    toast.success('Events CSV exported.');
+  };
+
   return (
     <DashboardLayout role="admin">
       <PageHeader
@@ -91,10 +110,18 @@ export default function ManageEventsPage() {
         title="Manage Events"
         description="Create, edit, publish, inspect registrations, or remove campus events."
         actions={
-          <Link to="/admin/events/new" className="btn-primary">
-            <PlusCircle className="h-4 w-4" />
-            Add New Event
-          </Link>
+          <>
+            {events.length > 0 && (
+              <button type="button" onClick={handleExportEvents} className="btn-secondary">
+                <Download className="h-4 w-4" />
+                Export CSV
+              </button>
+            )}
+            <Link to="/admin/events/new" className="btn-primary">
+              <PlusCircle className="h-4 w-4" />
+              Add New Event
+            </Link>
+          </>
         }
       />
 

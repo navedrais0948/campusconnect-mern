@@ -17,6 +17,7 @@ import {
   StatCard,
 } from '../../components/StatusViews';
 import { eventsApi } from '../../api/services';
+import { downloadCsv } from '../../utils/csv';
 import { formatDate, getErrorMessage, getStatusBadgeClass } from '../../utils/formatters';
 
 export default function EventRegistrationsPage() {
@@ -70,17 +71,8 @@ export default function EventRegistrationsPage() {
       reg.status,
       formatDate(reg.registeredAt),
     ]);
-    const csv = [header, ...rows]
-      .map((row) => row.map((cell) => `"${String(cell).replace(/"/g, '""')}"`).join(','))
-      .join('\n');
-
-    const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
-    const url = URL.createObjectURL(blob);
-    const link = document.createElement('a');
-    link.href = url;
-    link.download = `${(event?.title || 'event').replace(/[^a-z0-9]/gi, '_').toLowerCase()}_registrations.csv`;
-    link.click();
-    URL.revokeObjectURL(url);
+    const filename = `${(event?.title || 'event').replace(/[^a-z0-9]/gi, '_').toLowerCase()}_registrations.csv`;
+    downloadCsv(filename, header, rows);
   };
 
   const activeCount = registrations.filter((r) => r.status === 'registered').length;
