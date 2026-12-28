@@ -1,8 +1,34 @@
+import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Calendar, Mail, MapPin, ArrowUpRight } from 'lucide-react';
+import { healthApi } from '../api/services';
 
 export default function Footer() {
   const year = new Date().getFullYear();
+  const [apiStatus, setApiStatus] = useState('checking');
+
+  useEffect(() => {
+    let active = true;
+    healthApi
+      .check()
+      .then((res) => {
+        if (!active) return;
+        setApiStatus(res.data?.database === 'connected' ? 'healthy' : 'degraded');
+      })
+      .catch(() => {
+        if (active) setApiStatus('offline');
+      });
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  const statusMeta = {
+    checking: { dot: 'bg-slate-500', label: 'Checking API...' },
+    healthy: { dot: 'bg-emerald-400', label: 'API Online' },
+    degraded: { dot: 'bg-amber-400', label: 'API Degraded' },
+    offline: { dot: 'bg-rose-400', label: 'API Offline' },
+  }[apiStatus];
 
   return (
     <footer className="mt-auto border-t border-slate-800 bg-slate-900 text-slate-300">
@@ -82,7 +108,13 @@ export default function Footer() {
 
         <div className="mt-10 flex flex-col items-start justify-between gap-3 border-t border-slate-800 pt-6 text-xs text-slate-500 sm:flex-row sm:items-center">
           <p>© {year} CampusConnect. Built with React, Express, and MongoDB.</p>
-          <p>Sample data, when loaded, is clearly labeled for local testing.</p>
+          <span
+            className="inline-flex items-center gap-2 rounded-full border border-slate-700/80 bg-slate-800/70 px-3 py-1 text-[11px] font-medium text-slate-300"
+            title="Live backend connectivity check"
+          >
+            <span className={`h-2 w-2 rounded-full ${statusMeta.dot}`} />
+            {statusMeta.label}
+          </span>
         </div>
       </div>
     </footer>
