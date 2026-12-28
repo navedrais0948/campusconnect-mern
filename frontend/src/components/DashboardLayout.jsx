@@ -30,6 +30,7 @@ const adminLinks = [
   { to: '/admin/events', label: 'Manage Events', icon: CalendarCog },
   { to: '/admin/events/new', label: 'Create Event', icon: PlusCircle },
   { to: '/admin/announcements', label: 'Announcements', icon: Megaphone },
+  { to: '/admin/profile', label: 'My Profile', icon: User },
 ];
 
 export default function DashboardLayout({ role = 'student', children }) {
