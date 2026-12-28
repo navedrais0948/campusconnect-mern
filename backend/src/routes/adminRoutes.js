@@ -1,5 +1,5 @@
 import { Router } from 'express';
-import { getDashboardStats } from '../controllers/adminController.js';
+import { getDashboardStats, getStudents } from '../controllers/adminController.js';
 import { protect, requireRole } from '../middleware/auth.js';
 import { ensureDbConnected } from '../middleware/validate.js';
 
@@ -9,5 +9,6 @@ router.use(ensureDbConnected);
 router.use(protect, requireRole('admin'));
 
 router.get('/stats', getDashboardStats);
+router.get('/students', getStudents);
 
 export default router;

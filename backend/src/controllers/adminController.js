@@ -67,3 +67,61 @@ export const getDashboardStats = asyncHandler(async (_req, res) => {
     },
   });
 });
+
+export const getStudents = asyncHandler(async (req, res) => {
+  const { search, department, year, page = 1, limit = 25 } = req.query;
+  const filter = { role: 'student' };
+
+  if (department && department !== 'all') {
+    const escapedDept = department.trim().replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    filter.department = new RegExp(`^${escapedDept}$`, 'i');
+  }
+
+  if (year && year !== 'all') {
+    filter.year = year;
+  }
+
+  if (search && search.trim()) {
+    const escaped = search.trim().replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    const regex = new RegExp(escaped, 'i');
+    filter.$or = [{ name: regex }, { email: regex }, { studentId: regex }, { department: regex }];
+  }
+
+  const parsedLimit = Math.min(100, Math.max(1, Number(limit) || 25));
+  const parsedPage = Math.max(1, Number(page) || 1);
+  const skip = (parsedPage - 1) * parsedLimit;
+
+  const [students, total, departments] = await Promise.all([
+    User.find(filter)
+      .select('name email studentId department year phone createdAt')
+      .sort({ createdAt: -1 })
+      .skip(skip)
+      .limit(parsedLimit),
+    User.countDocuments(filter),
+    User.distinct('department', { role: 'student', department: { $ne: '' } }),
+  ]);
+
+  const studentIds = students.map((s) => s._id);
+  const regCounts = await Registration.aggregate([
+    { $match: { student: { $in: studentIds }, status: 'registered' } },
+    { $group: { _id: '$student', count: { $sum: 1 } } },
+  ]);
+  const countMap = new Map(regCounts.map((r) => [r._id.toString(), r.count]));
+
+  res.json({
+    success: true,
+    data: {
+      students: students.map((s) => ({
+        ...s.toJSON(),
+        activeRegistrations: countMap.get(s._id.toString()) || 0,
+      })),
+      departments: departments.sort(),
+      pagination: {
+        total,
+        page: parsedPage,
+        limit: parsedLimit,
+        pages: Math.ceil(total / parsedLimit) || 1,
+      },
+    },
+  });
+});
