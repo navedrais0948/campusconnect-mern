@@ -7,6 +7,7 @@ import {
   loginAdmin,
   getMe,
   updateProfile,
+  changePassword,
 } from '../controllers/authController.js';
 import { protect } from '../middleware/auth.js';
 import { ensureDbConnected, validateRequest } from '../middleware/validate.js';
@@ -87,6 +88,22 @@ router.put(
   ],
   validateRequest,
   updateProfile
+);
+
+router.put(
+  '/password',
+  protect,
+  authLimiter,
+  [
+    body('currentPassword').notEmpty().withMessage('Current password is required.'),
+    body('newPassword')
+      .isLength({ min: 8 })
+      .withMessage('New password must be at least 8 characters long.')
+      .custom((val, { req }) => val !== req.body.currentPassword)
+      .withMessage('New password must be different from your current password.'),
+  ],
+  validateRequest,
+  changePassword
 );
 
 export default router;
