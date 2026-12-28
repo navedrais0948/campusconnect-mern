@@ -111,6 +111,17 @@ export const getErrorMessage = (error, fallback = 'Something went wrong. Please 
   return error?.message || fallback;
 };
 
+export const getFieldErrors = (error) => {
+  const list = error?.response?.data?.errors;
+  if (!Array.isArray(list)) return {};
+  return list.reduce((acc, item) => {
+    if (item?.field && item?.message && !acc[item.field]) {
+      acc[item.field] = item.message;
+    }
+    return acc;
+  }, {});
+};
+
 export const DEFAULT_EVENT_GRADIENTS = {
   Technical: 'from-slate-900 via-slate-800 to-sky-900',
   Hackathon: 'from-slate-900 via-teal-900 to-slate-800',

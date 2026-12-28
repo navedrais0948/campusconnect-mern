@@ -11,6 +11,7 @@ import {
   FORM_EVENT_CATEGORIES,
   formatDateInput,
   getErrorMessage,
+  getFieldErrors,
 } from '../../utils/formatters';
 
 const emptyForm = {
@@ -39,6 +40,7 @@ export default function EventFormPage() {
   const [form, setForm] = useState(emptyForm);
   const [loading, setLoading] = useState(isEditing);
   const [error, setError] = useState('');
+  const [fieldErrors, setFieldErrors] = useState({});
   const [submitting, setSubmitting] = useState(false);
   const [isDirty, setIsDirty] = useState(false);
 
@@ -116,6 +118,7 @@ export default function EventFormPage() {
   const handleChange = (e) => {
     const { name, value, type, checked } = e.target;
     setIsDirty(true);
+    setFieldErrors((prev) => (prev[name] ? { ...prev, [name]: undefined } : prev));
     setForm((prev) => ({
       ...prev,
       [name]: type === 'checkbox' ? checked : value,
@@ -125,6 +128,7 @@ export default function EventFormPage() {
   const handleSubmit = async (e) => {
     e.preventDefault();
     setSubmitting(true);
+    setFieldErrors({});
     try {
       const payload = {
         ...form,
@@ -139,8 +143,10 @@ export default function EventFormPage() {
         await eventsApi.create(payload);
         toast.success('Event published successfully!');
       }
+      setIsDirty(false);
       navigate('/admin/events');
     } catch (err) {
+      setFieldErrors(getFieldErrors(err));
       toast.error(getErrorMessage(err));
     } finally {
       setSubmitting(false);
@@ -171,6 +177,18 @@ export default function EventFormPage() {
         <ErrorState title="Could not load event" message={error} />
       ) : (
         <form onSubmit={handleSubmit} className="campus-card space-y-6 p-6 sm:p-8">
+          {Object.keys(fieldErrors).length > 0 && (
+            <div role="alert" className="rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-800">
+              <p className="font-semibold">Please fix the following fields:</p>
+              <ul className="mt-1 list-disc pl-5 text-xs space-y-0.5">
+                {Object.entries(fieldErrors).map(([field, msg]) => (
+                  <li key={field}>
+                    <span className="font-semibold capitalize">{field}:</span> {msg}
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
           <div className="grid gap-5 sm:grid-cols-2">
             <div className="sm:col-span-2">
               <label htmlFor="title" className="campus-label">
